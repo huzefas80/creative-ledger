@@ -67,3 +67,24 @@ body.hub-dark .badge,body.hub-dark .select-pending{background:#3a1c3b!important;
 #pagination{flex-wrap:wrap;font-size:14px;color:var(--muted)}
 @media(max-width:700px){header{padding:14px!important;margin-bottom:0!important}header+main{padding-top:14px!important}.hub-reset header{padding:0!important}.hub-reset header h1{font-size:32px!important}.cards,.stats{gap:10px!important}.hub-reset .date-strip button{min-width:58px;min-height:72px}.hub-work nav{display:flex!important;flex-wrap:wrap!important}.hub-work .filters input:first-child{min-width:100%!important}.hub-work .filters select{flex:1 1 130px!important}.hub-work .tds-strip{gap:14px!important}.hub-reset .taskrow{flex-wrap:wrap}.hub-reset .tasktext{flex:1 1 170px;min-width:0}.hub-reset .taskrow select{max-width:150px}.hub-tea .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hub-tea .unpaid-card{grid-column:1/-1}.hub-tea .balance-note{font-size:13px}.hub-reset #view .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .hub-reset .date-strip button:not(.selected){background:transparent!important}.hub-reset .date-strip button:not(.selected):hover{background:var(--panel2)!important}
+
+/* To-do date navigator: a balanced seven-day week, in both themes. */
+.hub-reset .todo-date-panel{padding:24px!important;margin-bottom:20px}
+.todo-date-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:22px}
+.todo-date-navigation{display:flex;align-items:center;gap:12px}
+.todo-date-title{text-align:center;min-width:230px}.todo-date-title h2{font-size:24px!important;font-weight:600;margin:0 0 3px!important;line-height:1.2}.todo-date-title p{font-size:14px;margin:0;color:var(--muted)!important}
+.todo-day-arrow{width:42px;height:42px;padding:0!important;display:grid;place-items:center;flex-shrink:0}
+#plan-date{width:180px!important;max-width:100%;min-height:42px}
+.todo-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.todo-week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:96px;padding:12px 6px!important;background:var(--panel)!important;border-color:var(--line)!important;border-radius:14px!important}
+.todo-week-day .todo-week-label{font-size:13px;color:var(--muted)}
+.todo-week-day strong{font-size:23px;font-weight:650;line-height:1.15;color:var(--ink)}
+.todo-week-day.selected{background:#160e44!important;border-color:#160e44!important;color:#fff!important}
+.todo-week-day.selected .todo-week-label,.todo-week-day.selected strong,.todo-week-day.selected .todo-day-status{color:#fff!important}
+.hub-dark .todo-week-day.selected{background:#d91c59!important;border-color:#d91c59!important}
+.todo-day-status{height:16px;display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.todo-day-status .icon{width:16px!important;height:16px!important;min-width:16px}
+.todo-pending-dot{display:block;width:5px;height:5px;border-radius:50%;background:currentColor}
+.todo-earlier-link{display:inline-flex;min-height:32px;margin-top:10px;padding:4px 0!important;background:transparent!important;border:0!important;text-decoration:underline;text-underline-offset:3px;color:var(--muted)!important;font-weight:400}
+.todo-earlier-link:hover{color:var(--ink)!important;background:transparent!important}
+@media(max-width:700px){.hub-reset .todo-date-panel{padding:16px!important}.todo-date-header{flex-wrap:wrap;gap:14px;margin-bottom:16px}.todo-date-navigation{width:100%;justify-content:space-between;gap:8px}.todo-date-title{min-width:0;flex:1}.todo-date-title h2{font-size:22px!important}.todo-date-title p{font-size:12px;line-height:1.5}.todo-day-arrow{width:36px;height:38px;min-height:38px!important}#plan-date{width:100%!important}.todo-week-grid{gap:4px}.todo-week-day{padding:9px 2px!important;min-height:78px;border-radius:9px!important}.todo-week-day .todo-week-label{font-size:10px}.todo-week-day strong{font-size:19px}.todo-earlier-link{font-size:13px!important}}
