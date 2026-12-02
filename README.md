@@ -1,15 +1,23 @@
-# Creative Ledger
+# Graphicstaan Hub
 
-A private-by-default creative work and payment tracker, served as a static GitHub Pages app.
+One workspace for Creative Ledger, Project Reset, and Tea Tracker, using Graphicstaan’s violet, pink, General Sans, and supplied logo.
 
-## Enable the website
-Open Settings → Pages. Set Source to Deploy from a branch, choose main and /(root), then Save. GitHub shows the live URL after deployment.
+Open https://huzefas80.github.io/creative-ledger/ . Connect Hub Sync once using a token with Contents read/write access to the private data repository. Changes save locally first; connected sections sync automatically. Use Sync to fetch the latest records from another device.
 
-## Features
-Add, edit and delete creatives; custom brand and format dropdowns; Pending/Paid tracking; static pricing ₹800 and carousel pricing ₹240 per slide; 10% TDS and net totals; month, brand and payment filters; weekly totals; CSV export; JSON backup and restore; local data file autosave where supported.
+## Private data
 
-## Your data
-The public repository contains application code only. It does not contain your client/payment entries. Open data file accepts your existing Creative Ledger JSON, including older array backups. Browser storage is local to each device and can be cleared by cleanup utilities. Save to file keeps a separate JSON on your computer. Reconnect it with Open data file after reopening the app. On unsupported browsers Save to file downloads a fresh snapshot. Never commit financial JSON backups to this public repository. No GitHub data sync or login is configured.
+The public repository contains application code and brand assets only. Records live in the selected **private** `huzefas80/creative-ledger-data` repository:
 
-## Local use
-Download index.html and open it in a browser. No build or dependencies required.
+- `creative-ledger-data.json`: work, prices, payment statuses and brand/format options.
+- `project-reset-data.json`: habits, daily logs, tasks, notes and Reset settings. Created on first connected sync.
+- `tea-tracker-data.json`: beverages, quantities and payment statuses. Copied from the existing private tea repository; the source is retained.
+
+Existing browser records use their original storage keys. Open the Hub on the same browser/device to sync any unsynced Reset records before switching devices. Sync rejects public data repositories and retains local records on conflict. Tokens stay on the device, never in repository source or backups. “Remember” stores credentials in browser storage; use only on a trusted device.
+
+## Reminders
+
+The Reset calendar supports deadlines, notes, reminders and overdue task carryover. Optional browser notifications require permission and the Hub to remain open; this static app does not deliver push notifications while closed.
+
+## Hosting
+
+GitHub Pages: deploy `main`, `/ (root)`. `index.html` is the Hub, with local modules preserving each tracker’s features. The original standalone Tea and Reset repositories are unchanged.
