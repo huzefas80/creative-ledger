@@ -121,3 +121,16 @@ body .task-capture-panel{padding:16px 20px!important;align-self:start}
 .task-form-actions{display:flex;gap:10px;align-items:center;margin-top:16px}
 .task-capture>summary:focus-visible,.spaces-dropdown>summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
 @media(max-width:700px){.spaces-dropdown{width:100%}.spaces-options{max-height:55vh}.spaces-current{font-size:13px}body .task-capture-panel{padding:14px!important}.task-form-actions{flex-wrap:wrap}}
+
+/* Ledger settings replace the long toolbar; option history remains readable. */
+.hub-work .ledger-actions{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}
+.hub-work .ledger-actions #add{margin-right:0!important}
+.ledger-settings{position:relative;margin-left:auto}
+.ledger-settings>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:40px;padding:10px 14px;background:var(--panel2);border:1px solid var(--control-line);border-radius:10px;color:var(--ink);font-size:14px}
+.ledger-settings>summary::-webkit-details-marker{display:none}.ledger-settings-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;max-width:calc(100vw - 36px);padding:8px;display:grid;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:12px;box-shadow:0 8px 25px #160e4420}
+.ledger-settings-menu>button{width:100%;justify-content:flex-start;border:0!important;background:transparent!important;padding:10px!important;white-space:normal;text-align:left}.ledger-settings-menu>button:hover{background:var(--panel2)!important}
+#brand-manager{width:min(720px,94vw);padding:24px}.option-manager-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.option-manager-heading h2{margin:0}.option-manager-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.option-manager-tabs [aria-pressed=true]{color:var(--accent-text)!important;border-color:var(--accent-text)!important}.option-manager-tabs #brand-add{margin-left:auto}
+.option-manager-list{max-height:52vh;overflow:auto}.option-manager-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}.option-manager-row>div:first-child{min-width:0;overflow-wrap:anywhere}.option-manager-row small{display:block;margin-top:4px;font-size:12px}.option-row-actions{display:flex;gap:6px;flex-shrink:0}.option-row-actions button{font-size:13px!important;min-height:36px;padding:7px 10px}
+.ledger-settings>summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
+@media(max-width:700px){.ledger-settings{margin-left:0}.option-manager-row{align-items:flex-start;gap:10px}.option-row-actions{flex-wrap:wrap;justify-content:flex-end;max-width:145px}#brand-manager{padding:18px}}
+.hub-reset .shell>aside:has(#side-nav:empty){display:none!important}
