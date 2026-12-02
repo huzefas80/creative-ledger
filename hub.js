@@ -9,10 +9,29 @@ function select(module){if(!['overview','work','reset','tea'].includes(module))m
 function setTheme(next){theme=next;document.body.classList.toggle('dark',theme==='dark');localStorage.setItem('hub-theme',theme);for(const key of Object.keys(frames))post(key,'theme',theme)}
 window.addEventListener('message',event=>{if(event.origin!==location.origin||!event.data?.hub)return;const m=event.data;if(frames[m.module]?.contentWindow!==event.source)return;if(m.type==='ready'){frames[m.module].dataset.ready='true';post(m.module,'theme',theme);for(const msg of queued[m.module]||[])frames[m.module].contentWindow.postMessage(msg,location.origin);queued[m.module]=[]}if(m.type==='status'){if(m.module==='work'&&/synced/i.test(m.value)&&!/not|failed|error/i.test(m.value)){post('reset','sync');post('tea','sync');refreshOverview()}$('connection-status').textContent=({work:'Work',tea:'Tea',reset:'Planner'}[m.module])+': '+m.value}if(m.type==='view'&&m.module==='reset')highlightPlanner(m.value);if(m.type==='refresh')refreshOverview()});
 
-const plannerViews=[['planner','To-do list'],['dashboard','Today'],['upcoming','Upcoming'],['calendar','Calendar'],['inbox','Inbox'],['tasks','Tasks'],['notes','Notes'],['habits','Habits'],['detox','Digital detox'],['history','Habit history'],['analytics','Analytics'],['health','Health'],['finance','Finance'],['journal','Journal'],['priorities','Priorities'],['reset','Environment reset'],['goals','Life Goals'],['settings','Settings']];
-let plannerView='planner';
-function highlightPlanner(key){plannerView=key;document.querySelectorAll('[data-planner-view]').forEach(b=>{const active=b.dataset.plannerView===key;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
-$('planner-links').innerHTML=plannerViews.map(([key,label])=>'<button type="button" data-planner-view="'+key+'">'+label+'</button>').join('');
+const plannerViewNames = {"planner":"To-do list","dashboard":"Today","upcoming":"Upcoming","calendar":"Calendar","inbox":"Inbox","tasks":"Tasks","notes":"Notes","habits":"Habits","detox":"Digital detox","history":"Habit history","analytics":"Analytics","health":"Health","finance":"Finance","journal":"Journal","priorities":"Priorities","reset":"Environment reset","goals":"Life Goals","settings":"Settings"};
+const plannerGroups = [["Plan your day",["planner","dashboard","upcoming","calendar"]],["Tasks & notes",["inbox","tasks","notes"]],["Habits & progress",["habits","detox","history","analytics"]],["Life & settings",["health","finance","journal","priorities","reset","goals","settings"]]];
+let plannerView = '';
+function highlightPlanner(key) {
+  const changed = plannerView !== key;
+  plannerView = key;
+  document.querySelectorAll('[data-planner-view]').forEach(button => {
+    const active = button.dataset.plannerView === key;
+    button.classList.toggle('active', active);
+    if (active) {
+      button.setAttribute('aria-current', 'page');
+      if (changed) button.closest('.planner-group').open = true;
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  });
+}
+$('planner-links').innerHTML = plannerGroups.map(([label, keys]) =>
+  '<details class="planner-group"><summary>' + esc(label) + '</summary><div>' +
+  keys.map(key => '<button type="button" data-planner-view="' + key + '">' +
+    esc(plannerViewNames[key]) + '</button>').join('') + '</div></details>'
+).join('');
+highlightPlanner('planner');
 document.querySelectorAll('[data-planner-view]').forEach(b=>b.onclick=()=>{select('reset');post('reset','view',b.dataset.plannerView);highlightPlanner(b.dataset.plannerView);if(matchMedia('(max-width:720px)').matches)$('planner-nav').open=false});
 $('planner-nav').querySelector('summary').onclick = event => {
   event.preventDefault();

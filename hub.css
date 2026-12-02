@@ -144,3 +144,22 @@ dialog { border-radius: 18px; }
   .sidebar nav > #planner-nav { display: none; }
   .sidebar nav > .planner-dock { display: flex; }
 }
+
+.sidebar .planner-group { min-width: 0; }
+.sidebar nav .planner-group > summary {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; min-height: 36px; padding: 6px 8px;
+  border-radius: 8px; cursor: pointer; list-style: none;
+  color: var(--muted); font-size: 12px; font-weight: 500;
+}
+.sidebar nav .planner-group > summary::-webkit-details-marker { display: none; }
+.sidebar nav .planner-group > summary::after {
+  content: ''; width: 6px; height: 6px; flex: none; margin-inline: 2px;
+  border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+}
+.sidebar nav .planner-group[open] > summary::after { transform: translateY(-2px) rotate(45deg); }
+.sidebar nav .planner-group > summary:hover { background: var(--soft); }
+.sidebar nav .planner-group > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
+.sidebar nav .planner-group > div { padding-inline-start: 4px; }
+.sidebar nav .planner-group:has([aria-current="page"]) > summary { color: var(--accent-text); }
