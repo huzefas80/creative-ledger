@@ -13,3 +13,8 @@
 button:disabled{color:var(--muted);opacity:1}.top-actions button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .breadcrumb span{color:var(--muted)}.topbar{gap:12px}.breadcrumb{min-width:0}.section-heading>span{color:var(--muted)}
 @media(max-width:720px){.topbar{gap:6px}.breadcrumb{font-size:12px}.top-actions #sync span{display:none}.sidebar nav button{font-size:11px;min-height:56px;justify-content:center}.sidebar nav .icon{width:20px;height:20px}.space-card small{font-size:12px}.summary small{font-size:11px}.summary p{font-size:12px}}
+
+/* Keep emphasis on headings and totals, rather than every label. */
+body :is(p,small,label,input,textarea,select,button){font-weight:400}
+body :is(h1){font-weight:600}body :is(h2,h3,h4){font-weight:500}
+body :is(b,strong){font-weight:500}.sidebar nav button.active{font-weight:500}.summary strong{font-weight:500}.summary small{font-weight:400}.space-card b,.sidebar-note b{font-weight:500}.primary{font-weight:500}.brand span{font-weight:500}
