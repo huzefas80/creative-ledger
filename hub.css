@@ -163,3 +163,18 @@ dialog { border-radius: 18px; }
 .sidebar nav .planner-group > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
 .sidebar nav .planner-group > div { padding-inline-start: 4px; }
 .sidebar nav .planner-group:has([aria-current="page"]) > summary { color: var(--accent-text); }
+
+.sidebar-mark,#sidebar-toggle{display:none}
+@media(min-width:721px){
+  #sidebar-toggle{display:grid;place-items:center;align-self:flex-end;width:36px;height:36px;padding:0;margin:0 5px;color:var(--muted);border:0;background:transparent}
+  #sidebar-toggle:hover{background:var(--soft);color:var(--ink)}
+  .sidebar-compact .sidebar{width:72px;padding-inline:12px}
+  .sidebar-compact .app{margin-left:72px}
+  .sidebar-compact .sidebar .brand{justify-content:center;padding-inline:0}
+  .sidebar-compact .sidebar-mark{display:block;width:28px;height:28px;color:var(--ink)}
+  .sidebar-compact .sidebar :is(.brand img,.brand span,.workspace-label,.sidebar-note,.sidebar-bottom,#planner-nav,nav>button span,.settings span){display:none!important}
+  .sidebar-compact #sidebar-toggle{align-self:center;margin:0 0 16px}
+  .sidebar-compact #sidebar-toggle .icon{transform:scaleX(-1)}
+  .sidebar-compact .sidebar nav>.planner-dock{display:flex}
+  .sidebar-compact .sidebar :is(nav>button,.settings){justify-content:center;padding-inline:0}
+}
