@@ -134,3 +134,41 @@ body .task-capture-panel{padding:16px 20px!important;align-self:start}
 .ledger-settings>summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}
 @media(max-width:700px){.ledger-settings{margin-left:0}.option-manager-row{align-items:flex-start;gap:10px}.option-row-actions{flex-wrap:wrap;justify-content:flex-end;max-width:145px}#brand-manager{padding:18px}}
 .hub-reset .shell>aside:has(#side-nav:empty){display:none!important}
+
+/* Consistent card insets on every Planner screen, including Notes and Inbox. */
+.hub-reset #view .panel{padding:24px!important;min-width:0;box-sizing:border-box}
+.hub-reset #view .layout{gap:20px;margin-bottom:20px}
+.hub-reset #view .panel>h2{margin:0 0 16px!important}
+.hub-reset #view .panel>.row{gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hub-reset #view .panel>.row>h2{margin:0!important}
+.hub-reset #view .panel>p:last-child{margin-bottom:0}
+.hub-reset #view .task-capture-panel{padding:16px 20px!important}
+.hub-reset #view .todo-date-title h2{margin:0 0 4px!important}
+.hub-reset #view form>.field:first-child{margin-top:0}
+.hub-reset #view .two{gap:16px}
+.hub-reset #view .field{margin:14px 0;gap:7px}
+.hub-reset #view .entry{gap:12px;padding:16px 0;min-width:0}
+.hub-reset #view .entry>div:first-child{min-width:0;overflow-wrap:anywhere}
+.hub-reset #view .note-body{font-size:14px;line-height:1.6;margin:8px 0 0}
+/* A task's checkbox belongs to its title, rather than the middle of its note. */
+.hub-reset .plan-task-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:start;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.hub-reset .plan-task-row:last-child{border-bottom:0;padding-bottom:0}
+.hub-reset .plan-task-row>input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:3px 0 0!important;align-self:start}
+.plan-task-copy{min-width:0;overflow-wrap:anywhere}.plan-task-title{display:block;font-size:15px;line-height:1.5;font-weight:500!important}
+.hub-reset .plan-task-note{font-size:13px!important;line-height:1.5!important;margin:5px 0 7px!important;white-space:pre-wrap;color:var(--muted)!important}
+.plan-task-copy>small{display:block;font-size:12px!important;line-height:1.5}
+.plan-task-actions{display:flex;gap:6px;align-items:start}.plan-task-actions button{font-size:13px!important;min-height:34px;padding:6px 10px}
+.hub-reset #view .taskrow{display:grid!important;grid-template-columns:20px minmax(0,1fr) auto auto auto;align-items:start;gap:12px}
+.hub-reset .taskrow>input[type=checkbox]{width:18px!important;height:18px!important;margin:3px 0 0!important;grid-column:1;grid-row:1;align-self:start}
+.hub-reset .tasktext{grid-column:2;grid-row:1;min-width:0}.hub-reset .tasktext>b{display:block;font-size:15px;line-height:1.5}.hub-reset .tasktext>small{font-size:12px!important;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.hub-reset .taskrow>select{grid-column:3;grid-row:1;width:130px;min-height:36px;padding:7px 10px}
+.hub-reset .taskrow>[data-task-edit]{grid-column:4;grid-row:1}.hub-reset .taskrow>[data-task-delete]{grid-column:5;grid-row:1}
+.hub-reset .taskrow>button{min-height:36px;padding:7px 10px;font-size:13px!important}
+.hub-reset .kanban .taskrow{grid-template-columns:20px minmax(0,1fr) auto auto}
+.hub-reset .kanban .taskrow>select{grid-column:2;grid-row:2}.hub-reset .kanban .taskrow>[data-task-edit]{grid-column:3}.hub-reset .kanban .taskrow>[data-task-delete]{grid-column:4}
+.option-manager-filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.option-state-tabs{display:flex;gap:6px;flex-wrap:wrap}.option-state-tabs button{font-size:13px!important;padding:8px 11px}
+.option-state-tabs [aria-pressed=true]{color:var(--accent-text)!important;border-color:var(--accent-text)!important}
+#option-search{width:220px;max-width:100%;flex:1 1 180px;min-width:0}
+.option-empty{padding:20px 0;color:var(--muted)!important;font-size:14px}
+@media(max-width:700px){.hub-reset #view .panel{padding:16px!important}.hub-reset #view .layout{gap:14px;margin-bottom:14px}.hub-reset #view .task-capture-panel{padding:14px 16px!important}.hub-reset .plan-task-row{grid-template-columns:18px minmax(0,1fr);gap:10px}.plan-task-actions{grid-column:2}.hub-reset #view .taskrow{grid-template-columns:18px minmax(0,1fr) auto auto;gap:10px}.hub-reset .taskrow>select{grid-column:2;grid-row:2}.hub-reset .taskrow>[data-task-edit]{grid-column:3}.hub-reset .taskrow>[data-task-delete]{grid-column:4}.hub-reset .taskrow>button{padding:6px 8px}.option-state-tabs{width:100%}#option-search{width:100%;flex-basis:100%}}
