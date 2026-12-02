@@ -530,3 +530,53 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
     background-image: none !important;
   }
 }
+
+/* Compact entry forms keep editable controls and read-only values on the same baseline. */
+@media screen and (max-width: 760px) {
+  .hub-work .table .name { min-width: 0; }
+  .hub-work .table tbody tr, .hub-tea .tablewrap tbody tr {
+    gap: 12px;
+    padding: 14px;
+  }
+  .hub-work .table td[data-column]::before,
+  .hub-tea .tablewrap td[data-column]::before {
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .hub-work .table select,
+  .hub-tea .tablewrap :is(select, .quantity-input),
+  .mobile-field-value {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px !important;
+    background-color: var(--panel2) !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .hub-work .table select, .hub-tea .tablewrap :is(select, .quantity-input) {
+    text-align: start;
+    padding-inline-start: 10px !important;
+  }
+  .hub-tea .tablewrap .quantity-input { padding-inline-end: 10px !important; }
+  .hub-work .table td[data-column="Amount"],
+  .hub-tea .tablewrap td[data-column="Amount"] { text-align: start; }
+  .mobile-field-value {
+    display: flex;
+    align-items: center;
+    padding: 7px 10px;
+    color: var(--ink);
+  }
+  td[data-column="Amount"] .mobile-field-value { font-weight: 500; }
+  .hub-work .filters :is(input,select) {
+    border-width: 1px !important;
+    border-color: var(--line) !important;
+    border-radius: 10px !important;
+    background-color: var(--panel2) !important;
+    padding-inline-start: 10px !important;
+    min-height: 44px;
+  }
+}
+@media screen and (min-width: 761px), print {
+  .hub-work td[data-column="Amount"] .mobile-field-value { font-weight: 500; }
+}
