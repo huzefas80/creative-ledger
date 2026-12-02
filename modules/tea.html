@@ -132,6 +132,11 @@
 </strong>
 </div>
 </div>
+<section class="stats unpaid-stats" aria-label="Unpaid beverage balances" aria-live="polite">
+<div class="stat"><small>UNPAID ROLLOVER</small><strong id="unpaid-rollover">₹0</strong><p class="balance-note">From all months before the selected month</p></div>
+<div class="stat"><small>THIS MONTH UNPAID</small><strong id="unpaid-month">₹0</strong><p class="balance-note">Unpaid drinks in the selected month</p></div>
+<div class="stat"><small>TOTAL UNPAID</small><strong id="unpaid-total">₹0</strong><p class="balance-note">Outstanding across all months</p></div>
+</section>
 <div id="content">
 </div>
 
@@ -158,6 +163,7 @@ function validate(x){
 }
 function money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);}
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function unpaidBalances(data,month){let rollover=0,current=0,total=0;for(const [date,drink] of Object.entries(data.entries)){if(new Date(date+'T12:00:00').getDay()===0||payment(data,date)==='Paid')continue;const amount=(rates[drink]||0)*quantity(data,date);total+=amount;const entryMonth=date.slice(0,7);if(entryMonth<month)rollover+=amount;else if(entryMonth===month)current+=amount;}return {rollover,current,total};}
 function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();let total=0,count=0;const fragments=[];for(let start=1;start<=days;start+=7){let sum=0;const end=Math.min(start+6,days),rows=[];for(let day=start;day<=end;day++){if(new Date(y,m-1,day).getDay()===0)continue;const key=month+'-'+String(day).padStart(2,'0'),drink=state.entries[key]||'None',qty=quantity(state,key),amount=rates[drink]*qty;sum+=amount;total+=amount;count+=qty;const dt=new Date(y,m-1,day);rows.push(`<tr class="${key===localDate()?'today':''}" id="day-${key}">
 <td>${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}<br>
 <small style="color:#87927e">${dt.toLocaleDateString('en-GB',{weekday:'long'})}</small>
@@ -197,7 +203,7 @@ function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))r
 </tfoot>
 </table>
 </div>
-</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;$('weeks').textContent=Math.ceil(days/7);}
+</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;$('weeks').textContent=Math.ceil(days/7);const balances=unpaidBalances(state,month);$('unpaid-rollover').textContent=money(balances.rollover);$('unpaid-month').textContent=money(balances.current);$('unpaid-total').textContent=money(balances.total);}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 
@@ -287,7 +293,7 @@ $('csv').onclick=()=>{if(!connected||busy){fail(Error('Connect first to export y
 @media print{.hero-art,.tools,.eyebrow,.art-label{display:none}.hero{display:block}h1{font-size:32px}.stat{padding:12px}.week{box-shadow:none}.person-col{display:table-cell}.hero{padding:10px 0}.weekhead{padding:8px 12px}td,th{padding:5px 12px}.stat-icon{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-<style>.quantity-input{width:75px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}input:disabled{opacity:.5}table{min-width:620px}@media(max-width:650px){table{min-width:470px}.quantity-input{width:60px}tfoot td[colspan]{text-align:left}}@media print{.quantity-input{border:0;width:45px;padding:0}}</style><style>td .payment-select{width:105px;font-size:11px;padding:8px}.payment-select.paid{color:#2d6942;background:#edf7e9}.payment-select.unpaid{color:#9c6422;background:#fff8e9}.payment-summary{display:block;margin-top:5px;font-size:10px;font-weight:400}.week-payment{font-weight:600}table{min-width:760px}th,td{padding-left:16px;padding-right:16px}@media(max-width:650px){table{min-width:650px}tfoot td[colspan]{padding-right:6px}}@media print{table{min-width:0}td .payment-select{width:auto;padding:0}}</style><script src="../bridge.js" data-module="tea"></script></body></html>
+<style>.quantity-input{width:75px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}input:disabled{opacity:.5}table{min-width:620px}@media(max-width:650px){table{min-width:470px}.quantity-input{width:60px}tfoot td[colspan]{text-align:left}}@media print{.quantity-input{border:0;width:45px;padding:0}}</style><style>td .payment-select{width:105px;font-size:11px;padding:8px}.payment-select.paid{color:#2d6942;background:#edf7e9}.payment-select.unpaid{color:#9c6422;background:#fff8e9}.payment-summary{display:block;margin-top:5px;font-size:10px;font-weight:400}.week-payment{font-weight:600}table{min-width:760px}th,td{padding-left:16px;padding-right:16px}@media(max-width:650px){table{min-width:650px}tfoot td[colspan]{padding-right:6px}}@media print{table{min-width:0}td .payment-select{width:auto;padding:0}}</style><script src="../bridge.js" data-module="tea"></script><style>.unpaid-stats{margin-top:-12px}.balance-note{font-size:13px;color:var(--muted,#655d7c);line-height:1.5;margin:10px 0 0}.unpaid-stats .stat:last-child{border-color:#d91c59!important}.unpaid-stats strong{font-variant-numeric:tabular-nums}</style></body></html>
 
 
 
