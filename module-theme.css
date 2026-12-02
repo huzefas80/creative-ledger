@@ -277,3 +277,12 @@ body :is(.cards>.card,.stats>.card):nth-child(n+3){border-top:1px solid var(--li
 }
 @media(prefers-reduced-motion:reduce){body *,body *:before,body *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:700px){.planner-view-tabs>.view-tab span{overflow:hidden;text-overflow:ellipsis}.planner-view-tabs .planner-more{min-width:60px;max-width:100px}.planner-view-tabs .planner-more>summary{display:block;overflow:hidden;text-overflow:ellipsis}.hub-reset #view .todo-date-panel{border-top:0!important}}
+
+
+/* Previous/next day controls frame the Today date strip without another card. */
+.hub-reset .today-date-browser{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:8px;align-items:center;margin:24px 0 12px}
+.hub-reset .today-date-browser .date-strip{margin:0!important;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.hub-reset .day-browse-arrow{width:40px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:8px!important;flex-shrink:0}
+.hub-reset .day-browse-arrow .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub-reset .today-return{display:block;margin:4px 0 0 auto;padding:6px 10px!important;color:var(--accent-text)!important;font-size:13px!important}
+@media(max-width:700px){.hub-reset .today-date-browser{grid-template-columns:36px minmax(0,1fr) 36px;gap:4px}.hub-reset .day-browse-arrow{width:36px}.hub-reset .today-date-browser .date-strip button{flex-shrink:0}}
