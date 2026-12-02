@@ -415,3 +415,11 @@ body.hub-reset #right-panel:has(#inspect-form) { background: var(--panel); }
   .hub-reset .planner-view-tabs > .view-tab { white-space: normal; }
   .hub-work #brand-manager { width: min(94vw, 640px); max-height: 86dvh; }
 }
+
+/* Paint the entire document canvas when a dark module is shorter than its frame. */
+@media screen {
+  html:has(> body.hub-dark) {
+    background: #100d1c !important;
+    color-scheme: dark;
+  }
+}

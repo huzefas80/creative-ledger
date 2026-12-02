@@ -130,3 +130,5 @@ dialog { border-radius: 18px; }
     bottom: calc(90px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+#modules iframe { background: var(--bg); }
