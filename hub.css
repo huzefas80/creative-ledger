@@ -39,3 +39,85 @@ button{border-radius:6px;background:transparent;border-color:transparent;box-sha
 .summary-grid{gap:0;border-bottom:1px solid var(--line);padding-bottom:20px}.summary{background:transparent;border:0;border-radius:0;min-height:0;padding:16px 22px;animation:none}.summary:not(:last-child){border-right:1px solid var(--line)}.summary small{font-size:12px;letter-spacing:.5px}.summary p{font-size:12px}.tile-icon{margin-bottom:12px}
 .launchpad,.focus-card{border:0;border-radius:0;background:transparent;padding:24px 0;border-top:1px solid var(--line)}.overview-grid{gap:36px}.space-card{border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);margin:0;padding:18px 0}.space-card:hover{background:var(--soft)}.space-icon{background:transparent;border-radius:0}.space-card b{font-weight:500}.space-card small{font-size:13px}.date-card{background:transparent;border:0;border-radius:0;padding-right:0}.focus-card>p{font-size:18px}.sync-note{border:0;border-radius:0;border-top:1px solid var(--line);padding:20px 0}.alert-item{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0}iframe{border-radius:0}#modules{padding:0 12px 12px}dialog{border-radius:10px}
 @media(max-width:720px){.summary-grid{gap:0;padding-bottom:8px}.summary{padding:16px 12px}.summary:nth-child(2n){border-right:0}.summary:nth-child(n+3){border-top:1px solid var(--line)}.launchpad,.focus-card{padding:20px 0}.overview-grid{gap:12px}.sidebar nav button.active:before,.planner-nav.active>summary:before{left:12px;right:12px;top:auto;bottom:0;width:auto;height:2px}.planner-nav>summary{border-radius:4px}.sidebar nav .planner-links{border-radius:8px}#modules{padding:0 8px 8px}}
+
+
+/* Rounded navigation surrounds a quieter content canvas. */
+.app { min-width: 0; }
+.app:has(#modules:not([hidden])) {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+#modules { height: auto; min-height: 0; min-width: 0; }
+#modules iframe { border-radius: 16px; }
+.topbar { height: auto; min-height: 64px; padding-block: 8px; }
+.breadcrumb { overflow-wrap: anywhere; }
+.top-actions { flex-shrink: 0; }
+#connection-status { min-height: 0; overflow-wrap: anywhere; }
+.sidebar nav button, .planner-nav > summary { border-radius: 12px; }
+.sidebar nav .planner-links button { border-radius: 8px; }
+.sidebar nav button.active, .planner-nav.active > summary {
+  background: var(--soft);
+}
+.sidebar nav > button.active::before, .planner-nav.active > summary::before { display: none; }
+.summary-grid {
+  background: var(--soft);
+  border: 0;
+  border-radius: 18px;
+  padding: 6px;
+}
+.summary { padding: 18px; }
+.space-card { border-radius: 12px; }
+dialog { border-radius: 18px; }
+@supports (backdrop-filter: blur(16px)) {
+  .topbar, .sidebar nav .planner-links {
+    --glass: color-mix(in srgb, var(--panel) 88%, transparent);
+  }
+  .topbar {
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(135%);
+  }
+}
+@media (max-width: 720px) {
+  .app, .app:has(#modules:not([hidden])) {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar { min-height: 56px; padding-inline: 12px; }
+  .breadcrumb span { margin-inline: 4px; }
+  .sidebar {
+    inset: auto 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: auto;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 6px 22px #160e441a;
+  }
+  .sidebar nav > button, .planner-nav > summary { min-height: 54px; }
+  .sidebar nav .planner-links {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    max-height: min(54dvh, 420px);
+    border-radius: 16px;
+  }
+  .summary { padding: 12px; }
+  #modules { padding-inline: 0; }
+  #modules iframe { border-radius: 0; }
+  @supports (backdrop-filter: blur(16px)) {
+    .sidebar, .sidebar nav .planner-links {
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      backdrop-filter: blur(16px) saturate(135%);
+    }
+  }
+}
+@media (max-width: 380px) {
+  .breadcrumb span { display: none; }
+  .breadcrumb b { display: block; }
+  .sidebar nav > button, .planner-nav > summary { font-size: 10px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .topbar, .sidebar, .sidebar nav .planner-links {
+    background: var(--panel);
+    backdrop-filter: none;
+  }
+}
