@@ -5,7 +5,7 @@
 <title>Daily Pour · Beverage tracker</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#203d32;background:#f4f5ef;font-size:15px}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:36px 24px}header,.toolbar,.weekhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:-1px;font-size:25px}.tag{font-size:11px;letter-spacing:2px;color:#758477}button,input,select{font:inherit;border:1px solid #d2dbd0;border-radius:8px;background:white;padding:10px 13px;color:inherit}button{cursor:pointer}button:hover{background:#e8eee4}button.primary{background:#254f3e;color:white;border-color:#254f3e}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:44px 0 12px}p{color:#6c7b70;line-height:1.6}.toolbar{margin:28px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}.stat{background:#e6eddf;border-radius:14px;padding:22px}.stat strong{display:block;font-size:32px;margin-top:10px}.stat small{color:#607561}.week{background:white;border:1px solid #dce3d7;border-radius:14px;overflow:hidden;margin:18px 0}.weekhead{padding:20px 24px;border-bottom:1px solid #e5eae1}.weekhead h2{font-size:18px;margin:0}.weekhead span{font-size:13px;color:#72806e}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 24px;border-bottom:1px solid #eef0ea}th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7d887a;background:#fafbf8}td:last-child,th:last-child{text-align:right}td select{width:160px;padding:8px}tr.today{background:#f0f5e9}tfoot td{font-weight:bold;background:#f5f8f0}.note{font-size:12px;margin-top:30px}.status{font-size:12px;color:#64735f}footer{margin:28px 0;display:flex;gap:10px;flex-wrap:wrap}#notice{padding:12px;background:#fff0d6;border-radius:8px;display:none}label{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){main{padding:24px 16px}.stats{gap:8px}.stat{padding:15px 10px}.stat strong{font-size:24px}th,td{padding:12px 16px}.weekhead{padding:16px}h1{margin-top:32px}}
-</style><link rel="stylesheet" href="../module-theme.css?v=20261202-balances-logo">
+</style><link rel="stylesheet" href="../module-theme.css?v=20261202-simple-dues">
 <main>
 <header>
 <div class="brand">
@@ -98,45 +98,11 @@
 <input hidden type="file" id="file" accept="application/json,.json">
 </footer>
 </details>
-<details id="connection" class="tools" style="display:none"><summary>Connect private GitHub repository</summary><div style="padding:0 18px 18px;display:flex;gap:12px;flex-wrap:wrap"><label>GitHub owner <input id="gh-owner" value="huzefas80" autocomplete="off" placeholder="Your GitHub username"></label><label>Private repository <input id="gh-repo" value="Daily-Tea-Tracker" autocomplete="off" placeholder="daily-pour-data"></label><label>Access token <input id="gh-token" type="password" autocomplete="off" placeholder="Enter only here"></label><label style="width:100%;font-size:12px"><input id="remember-connection" type="checkbox" checked> Remember this connection for 30 days on this device</label><button id="connect" class="primary">Connect & load</button><button id="disconnect">Disconnect</button><p style="width:100%;font-size:11px">Use an expiring fine-grained token restricted to this repository, Contents: read and write. When Remember is enabled, your token is saved in this browser for 30 days. Use this on your own device. Disconnect removes the saved connection. Do not paste your token in chat or commit it. Your records stay in the private repository.</p></div></details><div class="stats">
-<div class="stat">
-<div class="stat-icon">
-<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="5" width="18" height="15" rx="3"/>
-<path d="M3 8h18m-5 4h5v5h-5zM6 5V3h11"/>
-</svg>
+<details id="connection" class="tools" style="display:none"><summary>Connect private GitHub repository</summary><div style="padding:0 18px 18px;display:flex;gap:12px;flex-wrap:wrap"><label>GitHub owner <input id="gh-owner" value="huzefas80" autocomplete="off" placeholder="Your GitHub username"></label><label>Private repository <input id="gh-repo" value="Daily-Tea-Tracker" autocomplete="off" placeholder="daily-pour-data"></label><label>Access token <input id="gh-token" type="password" autocomplete="off" placeholder="Enter only here"></label><label style="width:100%;font-size:12px"><input id="remember-connection" type="checkbox" checked> Remember this connection for 30 days on this device</label><button id="connect" class="primary">Connect & load</button><button id="disconnect">Disconnect</button><p style="width:100%;font-size:11px">Use an expiring fine-grained token restricted to this repository, Contents: read and write. When Remember is enabled, your token is saved in this browser for 30 days. Use this on your own device. Disconnect removes the saved connection. Do not paste your token in chat or commit it. Your records stay in the private repository.</p></div></details><div class="stats" aria-label="Beverage summary" aria-live="polite">
+<div class="stat"><small>MONTH TOTAL</small><strong id="total">₹0</strong></div>
+<div class="stat"><small>CUPS ORDERED</small><strong id="count">0</strong></div>
+<div class="stat unpaid-card"><small>TOTAL UNPAID</small><strong id="unpaid-total">₹0</strong><p class="balance-note" id="unpaid-breakdown"></p></div>
 </div>
-<small>MONTH TOTAL</small>
-<strong id="total">
-</strong>
-</div>
-<div class="stat">
-<div class="stat-icon">
-<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a3 3 0 0 1 0 6h-2M7 3v2m5-3v3M3 23h17"/>
-</svg>
-</div>
-<small>CUPS ORDERED</small>
-<strong id="count">
-</strong>
-</div>
-<div class="stat">
-<div class="stat-icon">
-<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<rect x="3" y="5" width="18" height="16" rx="3"/>
-<path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2"/>
-</svg>
-</div>
-<small>WEEKLY TABLES</small>
-<strong id="weeks">
-</strong>
-</div>
-</div>
-<section class="stats unpaid-stats" aria-label="Unpaid beverage balances" aria-live="polite">
-<div class="stat"><small>UNPAID ROLLOVER</small><strong id="unpaid-rollover">₹0</strong><p class="balance-note">From all months before the selected month</p></div>
-<div class="stat"><small>THIS MONTH UNPAID</small><strong id="unpaid-month">₹0</strong><p class="balance-note">Unpaid drinks in the selected month</p></div>
-<div class="stat"><small>TOTAL UNPAID</small><strong id="unpaid-total">₹0</strong><p class="balance-note">Outstanding across all months</p></div>
-</section>
 <div id="content">
 </div>
 
@@ -203,7 +169,7 @@ function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))r
 </tfoot>
 </table>
 </div>
-</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;$('weeks').textContent=Math.ceil(days/7);const balances=unpaidBalances(state,month);$('unpaid-rollover').textContent=money(balances.rollover);$('unpaid-month').textContent=money(balances.current);$('unpaid-total').textContent=money(balances.total);}
+</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;const balances=unpaidBalances(state,month);$('unpaid-total').textContent=money(balances.total);$('unpaid-breakdown').textContent=money(balances.rollover)+' earlier · '+money(balances.current)+' this month'+(balances.total>balances.rollover+balances.current?' · '+money(balances.total-balances.rollover-balances.current)+' later':'');}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 
@@ -293,7 +259,7 @@ $('csv').onclick=()=>{if(!connected||busy){fail(Error('Connect first to export y
 @media print{.hero-art,.tools,.eyebrow,.art-label{display:none}.hero{display:block}h1{font-size:32px}.stat{padding:12px}.week{box-shadow:none}.person-col{display:table-cell}.hero{padding:10px 0}.weekhead{padding:8px 12px}td,th{padding:5px 12px}.stat-icon{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-<style>.quantity-input{width:75px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}input:disabled{opacity:.5}table{min-width:620px}@media(max-width:650px){table{min-width:470px}.quantity-input{width:60px}tfoot td[colspan]{text-align:left}}@media print{.quantity-input{border:0;width:45px;padding:0}}</style><style>td .payment-select{width:105px;font-size:11px;padding:8px}.payment-select.paid{color:#2d6942;background:#edf7e9}.payment-select.unpaid{color:#9c6422;background:#fff8e9}.payment-summary{display:block;margin-top:5px;font-size:10px;font-weight:400}.week-payment{font-weight:600}table{min-width:760px}th,td{padding-left:16px;padding-right:16px}@media(max-width:650px){table{min-width:650px}tfoot td[colspan]{padding-right:6px}}@media print{table{min-width:0}td .payment-select{width:auto;padding:0}}</style><script src="../bridge.js" data-module="tea"></script><style>.unpaid-stats{margin-top:-12px}.balance-note{font-size:13px;color:var(--muted,#655d7c);line-height:1.5;margin:10px 0 0}.unpaid-stats .stat:last-child{border-color:#d91c59!important}.unpaid-stats strong{font-variant-numeric:tabular-nums}</style></body></html>
+<style>.quantity-input{width:75px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}input:disabled{opacity:.5}table{min-width:620px}@media(max-width:650px){table{min-width:470px}.quantity-input{width:60px}tfoot td[colspan]{text-align:left}}@media print{.quantity-input{border:0;width:45px;padding:0}}</style><style>td .payment-select{width:105px;font-size:11px;padding:8px}.payment-select.paid{color:#2d6942;background:#edf7e9}.payment-select.unpaid{color:#9c6422;background:#fff8e9}.payment-summary{display:block;margin-top:5px;font-size:10px;font-weight:400}.week-payment{font-weight:600}table{min-width:760px}th,td{padding-left:16px;padding-right:16px}@media(max-width:650px){table{min-width:650px}tfoot td[colspan]{padding-right:6px}}@media print{table{min-width:0}td .payment-select{width:auto;padding:0}}</style><script src="../bridge.js" data-module="tea"></script><style>.unpaid-stats{margin-top:-12px}.balance-note{font-size:13px;color:var(--muted,#655d7c);line-height:1.5;margin:10px 0 0}.unpaid-card{border-color:#d91c59!important}.unpaid-stats strong{font-variant-numeric:tabular-nums}</style></body></html>
 
 
 
