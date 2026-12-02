@@ -25,3 +25,10 @@
 .hub-tea.hub-dark td .payment-select.paid{background:#193e30!important;color:#9ee2b7!important}
 .hub-tea.hub-dark td .payment-select.unpaid,.hub-tea.hub-dark #notice{background:#44331c!important;color:#ffd495!important}
 @media print{.hub-tea,.hub-tea.hub-dark{--bg:#fff;--panel:#fff;--panel2:#f1edf8;--line:#e8e6ef;--ink:#201b38;--muted:#655d7c;color-scheme:light}.hub-tea.hub-dark tr.today,.hub-tea.hub-dark tr.today td{background:#fbe5ed!important}}
+
+/* Payment states use the Graphicstaan palette; empty days stay neutral. */
+.hub-tea td .payment-select.unpaid{background:#fbe5ed!important;color:#a31341!important;border-color:#ecc0cf!important}
+.hub-tea.hub-dark td .payment-select.unpaid{background:#3a1c3b!important;color:#ff9abb!important;border-color:#703251!important}
+.hub-tea td .payment-select.paid{background:#eeebf7!important;color:#160e44!important;border-color:#d4cce9!important}
+.hub-tea.hub-dark td .payment-select.paid{background:#342754!important;color:#e0d5ff!important;border-color:#57446e!important}
+.hub-tea td .payment-select:disabled,.hub-tea.hub-dark td .payment-select:disabled{background:var(--panel2)!important;color:var(--muted)!important;border-color:var(--line)!important}
