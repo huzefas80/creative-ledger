@@ -121,3 +121,12 @@ dialog { border-radius: 18px; }
     backdrop-filter: none;
   }
 }
+
+@media (max-width: 380px) {
+  .app, .app:has(#modules:not([hidden])) {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+  .sidebar nav .planner-links {
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
