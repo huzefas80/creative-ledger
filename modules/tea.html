@@ -5,7 +5,7 @@
 <title>Daily Pour · Beverage tracker</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#203d32;background:#f4f5ef;font-size:15px}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:36px 24px}header,.toolbar,.weekhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:-1px;font-size:25px}.tag{font-size:11px;letter-spacing:2px;color:#758477}button,input,select{font:inherit;border:1px solid #d2dbd0;border-radius:8px;background:white;padding:10px 13px;color:inherit}button{cursor:pointer}button:hover{background:#e8eee4}button.primary{background:#254f3e;color:white;border-color:#254f3e}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:44px 0 12px}p{color:#6c7b70;line-height:1.6}.toolbar{margin:28px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}.stat{background:#e6eddf;border-radius:14px;padding:22px}.stat strong{display:block;font-size:32px;margin-top:10px}.stat small{color:#607561}.week{background:white;border:1px solid #dce3d7;border-radius:14px;overflow:hidden;margin:18px 0}.weekhead{padding:20px 24px;border-bottom:1px solid #e5eae1}.weekhead h2{font-size:18px;margin:0}.weekhead span{font-size:13px;color:#72806e}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 24px;border-bottom:1px solid #eef0ea}th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7d887a;background:#fafbf8}td:last-child,th:last-child{text-align:right}td select{width:160px;padding:8px}tr.today{background:#f0f5e9}tfoot td{font-weight:bold;background:#f5f8f0}.note{font-size:12px;margin-top:30px}.status{font-size:12px;color:#64735f}footer{margin:28px 0;display:flex;gap:10px;flex-wrap:wrap}#notice{padding:12px;background:#fff0d6;border-radius:8px;display:none}label{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){main{padding:24px 16px}.stats{gap:8px}.stat{padding:15px 10px}.stat strong{font-size:24px}th,td{padding:12px 16px}.weekhead{padding:16px}h1{margin-top:32px}}
-</style><link rel="stylesheet" href="../module-theme.css?v=20261202-dark-canvas">
+</style><link rel="stylesheet" href="../module-theme.css?v=20261202-compact-layout">
 <main>
 <header>
 <div class="brand">
@@ -130,25 +130,25 @@ function validate(x){
 function money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);}
 function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function unpaidBalances(data,month){let rollover=0,current=0,total=0;for(const [date,drink] of Object.entries(data.entries)){if(new Date(date+'T12:00:00').getDay()===0||payment(data,date)==='Paid')continue;const amount=(rates[drink]||0)*quantity(data,date);total+=amount;const entryMonth=date.slice(0,7);if(entryMonth<month)rollover+=amount;else if(entryMonth===month)current+=amount;}return {rollover,current,total};}
-function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();let total=0,count=0;const fragments=[];for(let start=1;start<=days;start+=7){let sum=0;const end=Math.min(start+6,days),rows=[];for(let day=start;day<=end;day++){if(new Date(y,m-1,day).getDay()===0)continue;const key=month+'-'+String(day).padStart(2,'0'),drink=state.entries[key]||'None',qty=quantity(state,key),amount=rates[drink]*qty;sum+=amount;total+=amount;count+=qty;const dt=new Date(y,m-1,day);rows.push(`<tr class="${key===localDate()?'today':''}" id="day-${key}">
-<td>${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}<br>
+function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();let total=0,count=0;const fragments=[];for(let start=1;start<=days;start+=7){let sum=0;const end=Math.min(start+6,days),rows=[];for(let day=start;day<=end;day++){if(new Date(y,m-1,day).getDay()===0)continue;const key=month+'-'+String(day).padStart(2,'0'),drink=state.entries[key]||'None',qty=quantity(state,key),amount=rates[drink]*qty;sum+=amount;total+=amount;count+=qty;const dt=new Date(y,m-1,day);rows.push(`<tr role="row" class="${key===localDate()?'today':''}" id="day-${key}">
+<td role="cell" data-column="Date">${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}<br>
 <small style="color:#87927e">${dt.toLocaleDateString('en-GB',{weekday:'long'})}</small>
 </td>
-<td class="person-col">Huzefa Singapore</td>
-<td>
+<td class="person-col" role="cell" data-column="Name">Huzefa Singapore</td>
+<td role="cell" data-column="Beverage">
 <select aria-label="Beverage for ${key}" data-date="${key}">${Object.keys(rates).map(name=>`<option ${drink===name?'selected':''}>${name}</option>`).join('')}</select>
 </td>
-<td><input class="quantity-input" type="number" inputmode="numeric" min="${drink==='None'?0:1}" max="999" step="1" value="${qty}" data-quantity-date="${key}" aria-label="Quantity for ${key}" ${drink==='None'?'disabled':''}></td>
-<td><select class="payment-select ${payment(state,key).toLowerCase()}" data-payment-date="${key}" aria-label="Payment for ${key}" ${qty===0?'disabled':''}>${qty===0?'<option value="Unpaid">—</option>':['Unpaid','Paid'].map(value=>`<option ${payment(state,key)===value?'selected':''}>${value}</option>`).join('')}</select></td>
-<td>${money(amount)}</td>
+<td role="cell" data-column="Quantity"><input class="quantity-input" type="number" inputmode="numeric" min="${drink==='None'?0:1}" max="999" step="1" value="${qty}" data-quantity-date="${key}" aria-label="Quantity for ${key}" ${drink==='None'?'disabled':''}></td>
+<td role="cell" data-column="Payment"><select class="payment-select ${payment(state,key).toLowerCase()}" data-payment-date="${key}" aria-label="Payment for ${key}" ${qty===0?'disabled':''}>${qty===0?'<option value="Unpaid">—</option>':['Unpaid','Paid'].map(value=>`<option ${payment(state,key)===value?'selected':''}>${value}</option>`).join('')}</select></td>
+<td role="cell" data-column="Amount">${money(amount)}</td>
 </tr>`);}const dates=weekDates(month,start,end),weeklyStatus=weekPayment(state,dates);const paidTotal=dates.reduce((n,d)=>n+(payment(state,d)==='Paid'?rates[state.entries[d]||'None']*quantity(state,d):0),0);fragments.push(`<section class="week">
 <div class="weekhead">
 <h2>
 <span class="week-num">0${Math.ceil(start/7)}</span> Week ${Math.ceil(start/7)}</h2>
 <span>${start}–${end} ${new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span>
 </div>
-<div class="tablewrap" tabindex="0" role="region" aria-label="Weekly beverage entries">
-<table>
+<div class="tablewrap" role="region" aria-label="Weekly beverage entries">
+<table role="table" aria-label="Beverage entries">
 <thead>
 <tr>
 <th>Date</th>
@@ -162,7 +162,7 @@ function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))r
 <tbody>${rows.join('')}</tbody>
 <tfoot>
 <tr>
-<td colspan="4">Weekly total <small class="payment-summary">Paid ${money(paidTotal)} · Unpaid ${money(sum-paidTotal)}</small></td>
+<td role="cell" colspan="4">Weekly total <small class="payment-summary">Paid ${money(paidTotal)} · Unpaid ${money(sum-paidTotal)}</small></td>
 <td><select class="week-payment payment-select" data-week-start="${start}" data-week-end="${end}" data-week-month="${month}" aria-label="Payment for week ${Math.ceil(start/7)}" ${weeklyStatus==='Empty'?'disabled':''}><option value="" disabled ${['Mixed','Empty'].includes(weeklyStatus)?'selected':''}>${weeklyStatus==='Empty'?'No drinks':'Mixed'}</option>${['Unpaid','Paid'].map(value=>`<option ${weeklyStatus===value?'selected':''}>${value}</option>`).join('')}</select></td>
 <td>${money(sum)}</td>
 </tr>

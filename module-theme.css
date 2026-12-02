@@ -423,3 +423,110 @@ body.hub-reset #right-panel:has(#inspect-form) { background: var(--panel); }
     color-scheme: dark;
   }
 }
+
+/* Use spacing between sections and reserve dividers for related rows. */
+.hub-tea header, .hub-tea .toolbar, .hub-tea .tools,
+.hub-work .ledger-actions, .hub-work main > .panel,
+.hub-work .option-add-form, .hub-reset #view .panel,
+.hub-reset .kanban > section { border: 0 !important; }
+.hub-tea .toolbar { margin: 18px 0 0; padding: 0 !important; }
+.hub-tea .tools { margin: 12px 0 16px !important; }
+.hub-tea .stats { margin-top: 16px !important; }
+.hub-work main > .panel, .hub-reset #view .panel { margin-top: 20px !important; padding-block: 12px !important; }
+.hub-reset #view .layout > .panel, .hub-reset #view .todo-date-panel { margin-top: 0 !important; }
+.hub-reset #view .todo-date-panel { padding: clamp(10px, 2.5vw, 20px) !important; }
+.hub-reset :is(.check,.entry,.compact-task,.plan-task-row):last-child { border-bottom: 0 !important; }
+.hub-reset .timeline :is(.slot,.hour) { min-height: 44px; }
+.hub-reset .timeline .slot { border-left: 0; }
+.hub-reset .timeline .compact-task { margin: 0 !important; padding: 8px 0 !important; }
+.hub-reset .timeline .task-open { overflow-wrap: anywhere; }
+.hub-reset .row:has(#cal-span) { justify-content: start; gap: 8px; }
+.hub-reset #cal-span { flex: 0 1 190px; width: 190px; min-width: 0; }
+.hub-reset :is(#cal-prev,#cal-next) { min-width: 44px; }
+
+body {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%235f566f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body.hub-dark {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 12 12'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5' stroke='%23c2b8d2' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: var(--select-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  padding-inline-end: 32px !important;
+}
+.hub-reset .planner-view-tabs .planner-more > summary { display: flex; align-items: center; }
+.hub-reset .planner-more > summary::after,
+.hub-work .ledger-settings > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  margin-inline: 3px 2px;
+  flex: none;
+}
+.hub-reset .planner-more[open] > summary::after,
+.hub-work .ledger-settings[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+@media screen and (max-width: 760px) {
+  .hub-work .ledger-actions > .ledger-settings[open] { flex: 0 0 100%; min-width: 0; }
+  .hub-work .ledger-settings-menu {
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    margin-top: 4px;
+    box-shadow: none;
+  }
+  .hub-work .table, .hub-tea .tablewrap { overflow: visible; }
+  .hub-work .table table, .hub-tea .tablewrap table {
+    display: block; width: 100%; min-width: 0; table-layout: auto;
+  }
+  .hub-work .table thead, .hub-tea .tablewrap thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .hub-work .table tbody, .hub-tea .tablewrap tbody, .hub-tea .tablewrap tfoot { display: block; }
+  .hub-work .table tbody tr, .hub-tea .tablewrap tbody tr, .hub-tea .tablewrap tfoot tr {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px 12px;
+    padding: 12px;
+  }
+  .hub-work .table tbody tr + tr, .hub-tea .tablewrap tbody tr + tr,
+  .hub-tea .tablewrap tfoot { border-top: 1px solid var(--line); }
+  .hub-work .table tbody td, .hub-tea .tablewrap :is(tbody,tfoot) td {
+    min-width: 0; padding: 0 !important; border: 0 !important;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .hub-work .table td[data-column]::before, .hub-tea .tablewrap td[data-column]::before {
+    content: attr(data-column); display: block; color: var(--muted); font-size: 12px;
+  }
+  .hub-work .table td:is(.name,[data-column="Actions"],[data-column="Selection"])::before,
+  .hub-tea .tablewrap td[data-column="Date"]::before { content: none; }
+  .hub-work .table .name { grid-column: 1/-1; order: -2; font-weight: 500; }
+  .hub-work .table td[data-column="Selection"] { order: -3; grid-column: 1/-1; }
+  .hub-work .table td[data-column="Actions"] { grid-column: 1/-1; }
+  .hub-tea .tablewrap td[data-column="Date"], .hub-tea .tablewrap tfoot td:first-child { grid-column: 1/-1; }
+  .hub-tea .tablewrap td.person-col { display: none; }
+  .hub-work .table select, .hub-tea .tablewrap :is(select,input) {
+    width: 100%; max-width: 100%; min-width: 0; min-height: 44px;
+  }
+  .hub-tea .tablewrap tfoot td:last-child { align-self: center; text-align: end; }
+  .hub-tea .tablewrap tfoot td { border-radius: 0 !important; }
+}
+@media (forced-colors: active) {
+  body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
+    appearance: auto; background-image: none !important;
+  }
+}
+@media print {
+  body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
+    background-image: none !important;
+  }
+}
