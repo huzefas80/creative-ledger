@@ -580,3 +580,12 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
 @media screen and (min-width: 761px), print {
   .hub-work td[data-column="Amount"] .mobile-field-value { font-weight: 500; }
 }
+
+@media screen and (max-width: 760px) {
+  .hub-tea .tablewrap tfoot {
+    background: var(--panel2);
+  }
+  .hub-tea .tablewrap tfoot td {
+    background: transparent !important;
+  }
+}
