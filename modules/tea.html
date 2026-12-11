@@ -5,6 +5,8 @@
 <title>Daily Pour · Beverage tracker</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#203d32;background:#f4f5ef;font-size:15px}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:36px 24px}header,.toolbar,.weekhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:-1px;font-size:25px}.tag{font-size:11px;letter-spacing:2px;color:#758477}button,input,select{font:inherit;border:1px solid #d2dbd0;border-radius:8px;background:white;padding:10px 13px;color:inherit}button{cursor:pointer}button:hover{background:#e8eee4}button.primary{background:#254f3e;color:white;border-color:#254f3e}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:44px 0 12px}p{color:#6c7b70;line-height:1.6}.toolbar{margin:28px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 32px}.stat{background:#e6eddf;border-radius:14px;padding:22px}.stat strong{display:block;font-size:32px;margin-top:10px}.stat small{color:#607561}.week{background:white;border:1px solid #dce3d7;border-radius:14px;overflow:hidden;margin:18px 0}.weekhead{padding:20px 24px;border-bottom:1px solid #e5eae1}.weekhead h2{font-size:18px;margin:0}.weekhead span{font-size:13px;color:#72806e}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 24px;border-bottom:1px solid #eef0ea}th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#7d887a;background:#fafbf8}td:last-child,th:last-child{text-align:right}td select{width:160px;padding:8px}tr.today{background:#f0f5e9}tfoot td{font-weight:bold;background:#f5f8f0}.note{font-size:12px;margin-top:30px}.status{font-size:12px;color:#64735f}footer{margin:28px 0;display:flex;gap:10px;flex-wrap:wrap}#notice{padding:12px;background:#fff0d6;border-radius:8px;display:none}label{font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){main{padding:24px 16px}.stats{gap:8px}.stat{padding:15px 10px}.stat strong{font-size:24px}th,td{padding:12px 16px}.weekhead{padding:16px}h1{margin-top:32px}}
+
+#settle-tea-month[hidden]{display:none!important}#settle-tea-month{background:none!important;border:0!important;box-shadow:none!important;color:inherit}#settle-tea-month:hover{text-decoration:underline}#settle-tea-month:focus-visible{outline:2px solid currentColor}
 </style><link rel="stylesheet" href="../module-theme.css?v=20261202-invoice-stack">
 <style>body>main>header{padding-inline:0!important;margin-inline:0!important;text-align:left}body>main>.hero{text-align:left}</style><main>
 <header>
@@ -60,6 +62,7 @@
 <input type="month" id="month" value="2026-11">
 </label>
 <div class="actions">
+<button type="button" id="settle-tea-month" hidden>Mark month as paid</button>
 <button id="today">
 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <circle cx="12" cy="12" r="8"/>
@@ -195,7 +198,22 @@ function restoreConnection(){let cfg,key;try{cfg=JSON.parse(localStorage.getItem
 
 function notify(text){$('status').textContent=text;}
 function fail(e){notify('Not synced');$('notice').textContent=e.message||String(e);$('notice').style.display='block';}
-function controls(){document.querySelectorAll('#content select').forEach(x=>x.disabled=!connected||busy);document.querySelectorAll('#content select[data-payment-date]').forEach(x=>x.disabled=!connected||busy||quantity(state,x.dataset.paymentDate)===0);document.querySelectorAll('#content select[data-week-start]').forEach(x=>x.disabled=!connected||busy||weekPayment(state,weekDates(x.dataset.weekMonth,Number(x.dataset.weekStart),Number(x.dataset.weekEnd)))==='Empty');document.querySelectorAll('#content input[data-quantity-date]').forEach(x=>x.disabled=!connected||busy||(state.entries[x.dataset.quantityDate]||'None')==='None');}
+function unpaidMonthDates(data,month){
+ if(!/^\d{4}-\d{2}$/.test(month))return [];
+ const [year,number]=month.split('-').map(Number);
+ return weekDates(month,1,new Date(year,number,0).getDate()).filter(date=>quantity(data,date)>0&&payment(data,date)!=='Paid');
+}
+$('settle-tea-month').onclick=async()=>{
+ if(!connected||busy)return;
+ const month=$('month').value,dates=unpaidMonthDates(state,month);
+ if(!dates.length)return;
+ const label=new Date(month+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ if(!confirm('Mark '+dates.length+' days with unpaid drinks in '+label+' as paid?'))return;
+ const payments={...state.payments};
+ for(const date of dates)payments[date]='Paid';
+ await sync({...state.entries},{...state.quantities},payments);
+};
+function controls(){const settle=$('settle-tea-month');settle.hidden=!connected||!unpaidMonthDates(state,$('month').value).length;settle.disabled=busy;document.querySelectorAll('#content select').forEach(x=>x.disabled=!connected||busy);document.querySelectorAll('#content select[data-payment-date]').forEach(x=>x.disabled=!connected||busy||quantity(state,x.dataset.paymentDate)===0);document.querySelectorAll('#content select[data-week-start]').forEach(x=>x.disabled=!connected||busy||weekPayment(state,weekDates(x.dataset.weekMonth,Number(x.dataset.weekStart),Number(x.dataset.weekEnd)))==='Empty');document.querySelectorAll('#content input[data-quantity-date]').forEach(x=>x.disabled=!connected||busy||(state.entries[x.dataset.quantityDate]||'None')==='None');}
 function draw(){render();controls();}
 async function request(path,options={}){
  const r=await fetch('https://api.github.com'+path,{...options,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28',...(options.body?{'Content-Type':'application/json'}:{})},cache:'no-store'});
