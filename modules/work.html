@@ -200,12 +200,27 @@ function invoiceItems(rows,hourly,digital,label,pangolin=false){
   if(hourly)return [summarize(rows,'Design services · '+label,rows.reduce((sum,row)=>sum+Number(row.hours),0)+' hours')];
   if(pangolin)return [summarize(rows,'Design services · '+label,rows.reduce((sum,row)=>sum+creativeCount(row),0)+' creatives')];
   if(!digital)return rows.map(row=>({...row,detail:row.brand}));
-  const groups={Posts:[],Carousels:[],'Video reels':[]};
+  const groups=new Map();
   for(const row of rows){
-    const key=/carousel/i.test(row.format)?'Carousels':/video|reel/i.test(row.format)?'Video reels':'Posts';
-    groups[key].push(row);
+    const format=String(row.format||'').trim();
+    const category=/\bcarousel\b/i.test(format)?'Carousels':
+      /\b(?:story|stories)\b/i.test(format)?'Stories':
+      /\b(?:video|reels?)\b/i.test(format)?'Video reels':
+      /^(?:static(?: posts?)?|(?:social media )?posts?)$/i.test(format)?'Posts':
+      format&&!/^other$/i.test(format)?format:row.name||'Other work';
+    if(!groups.has(category))groups.set(category,[]);
+    groups.get(category).push(row);
   }
-  return Object.entries(groups).filter(([,group])=>group.length).map(([name,group])=>summarize(group,name,group.reduce((sum,row)=>sum+creativeCount(row),0)+' items'));
+  return [...groups].map(([name,group])=>{
+    const count=group.reduce((sum,row)=>sum+creativeCount(row),0);
+    const summary=summarize(group,name,'');
+    const rate=unitPrice(group[0]);
+    if(group.every(row=>unitPrice(row)===rate)&&Math.round(rate*count*100)===Math.round(summary.price*100)){
+      return {...summary,quantity:count,unitPrice:rate};
+    }
+    return {...summary,detail:count+(count===1?' item':' items')+' · mixed rates'};
+  });
+
 }
 function invoiceDocument(month,rows){
 const hourly=isHourly(),label=exportPeriod(month,hourly),invoiceNumber='GS-'+month.replace('-','')+'-01'+(customerSelect.value?'-'+customerSelect.value:'');
