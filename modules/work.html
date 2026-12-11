@@ -141,7 +141,7 @@ if(hourly)renderHours(rows,pageRows);
 $('body').innerHTML=hourly?'':rows.slice((tablePage-1)*pageSize,tablePage*pageSize).map(r=>`<tr role="row" tabindex="0" data-creative-id="${esc(r.id)}"><td role="cell" data-column="Selection"><input type="checkbox" data-select-creative="${esc(r.id)}" aria-label="Select ${esc(r.name)}" ${selectedCreatives.has(r.id)?'checked':''}></td><td role="cell" data-column="Date"><span class="mobile-field-value">${esc(r.date||'—')}</span></td><td role="cell" data-column="Brand">${rowSelect(r,"brand",[])}</td><td class="name" role="cell" data-column="Project">${esc(r.name)}${r.link?`<br><small>${esc(r.link)}</small>`:''}</td><td role="cell" data-column="Format">${rowSelect(r,"format",["Static Post","Carousel","Video","Other"])}</td><td role="cell" data-column="Payment">${rowSelect(r,"payment",["Pending","Paid"])}</td><td role="cell" data-column="Amount"><span class="mobile-field-value">${money(r.price)}</span></td><td role="cell" data-column="Actions"><button data-edit="${esc(r.id)}" aria-label="Edit ${esc(r.name)}" title="Edit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/></svg></button> <button data-delete="${esc(r.id)}" aria-label="Delete ${esc(r.name)}" title="Delete"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></td></tr>`).join('');updateSelection();}
 function localDate(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function showCreativeSlides(){const carousel=f.elements.format.value==='Carousel';$('creative-slides').hidden=!carousel;f.elements.slides.disabled=!carousel}
-function openCreative(id){editing=id;f.reset();$('creative-quantity-field').hidden=!!id;$('creative-price-label').querySelector('span').textContent=id?'Price (₹)':'Price per creative (₹)';updateCreativeQuantity();$('creative-save-error').hidden=true;const r=entries.find(r=>r.id===id)||{date:localDate(),brand:'Intellect AI',name:'',format:'Static Post',slides:1,price:creativeRate(customerSelect.value,'Static Post',1),payment:'Pending',link:''};popupOptions('brand',r.brand);popupOptions('format',r.format);for(const k of ['date','name','slides','price','payment','link','notes','customer'])f.elements[k].value=r[k]??'';f.elements.customer.value=id?(r.customer||'pangolin'):customerSelect.value;showCreativeSlides();$('title').textContent=id?'Edit creative':'Add creative';$('modal').showModal()}
+function openCreative(id){editing=id;f.reset();updateCreativeQuantity();$('creative-save-error').hidden=true;const r=entries.find(r=>r.id===id)||{date:localDate(),brand:'Intellect AI',name:'',format:'Static Post',slides:1,price:creativeRate(customerSelect.value,'Static Post',1),payment:'Pending',link:''};popupOptions('brand',r.brand);popupOptions('format',r.format);for(const k of ['date','name','slides','price','payment','link','notes','customer'])f.elements[k].value=r[k]??'';f.elements.customer.value=id?(r.customer||'pangolin'):customerSelect.value;showCreativeSlides();$('title').textContent=id?'Edit creative':'Add creative';$('modal').showModal()}
 $('add').onclick=()=>openCreative(null);$('cancel').onclick=()=>$('modal').close();f.elements.brand.onchange=()=>popupChange('brand');function updateCreativePrice(){
   const fields=f.elements,rate=creativeRate(fields.customer.value,fields.format.value,Number(fields.slides.value));
   if(rate!==undefined)fields.price.value=rate;
@@ -159,7 +159,7 @@ f.elements.slides.oninput=()=>{if(f.elements.format.value==='Carousel')updateCre
 const creativeSave=$('save-creatives'),creativeQuantity=$('creative-quantity');
 let savingCreatives=false;
 function updateCreativeQuantity(){
-  const count=editing?1:Number(creativeQuantity.value);
+  const count=Number(creativeQuantity.value);
   creativeSave.textContent=creativeQuantity.validity.valid&&count>1?'Save '+count+' creatives':'Save creative';
 }
 creativeQuantity.oninput=updateCreativeQuantity;
@@ -171,12 +171,15 @@ f.onsubmit=async event=>{
   if(!row.name){f.elements.name.focus();return}
   row.slides=row.format==='Carousel'?Number(row.slides):1;
   row.price=Number(row.price);
-  const count=editing?1:Number(creativeQuantity.value);
-  const next=editing
-    ?entries.map(item=>item.id===editing?{...item,...row}:item)
-    :[...entries,...Array.from({length:count},(_,index)=>({
-      ...row,id:crypto.randomUUID(),name:count===1?row.name:row.name+' ('+(index+1)+')'
-    }))];
+  const count=Number(creativeQuantity.value);
+  const original=editing?entries.find(item=>item.id===editing):null;
+  const next=original?entries.map(item=>item===original?{...item,...row}:item):[...entries];
+  for(let index=original?1:0;index<count;index++){
+    next.push({
+      ...row,sourceMonth:original?.sourceMonth,id:crypto.randomUUID(),
+      name:count===1?row.name:row.name+' ('+(index+1)+')'
+    });
+  }
   const error=$('creative-save-error');
   error.hidden=true;savingCreatives=true;creativeSave.disabled=true;
   try{await persist(next);$('modal').close()}
