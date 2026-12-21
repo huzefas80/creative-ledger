@@ -178,3 +178,22 @@ dialog { border-radius: 18px; }
   .sidebar-compact .sidebar nav>.planner-dock{display:flex}
   .sidebar-compact .sidebar :is(nav>button,.settings){justify-content:center;padding-inline:0}
 }
+
+/* Material 3 Tonal Spot palette generated from Graphicstaan pink (#D91C59). */
+:root,body.dark{--bg:var(--m3-surface);--panel:var(--m3-surface-container-low);--panel2:var(--m3-surface-container);--soft:var(--m3-secondary-container);--ink:var(--m3-on-surface);--muted:var(--m3-on-surface-variant);--line:var(--m3-outline-variant);--accent:var(--m3-primary);--accent-text:var(--m3-primary);--control-line:var(--m3-outline);}
+:root{--m3-primary:#8e4955;--m3-on-primary:#ffffff;--m3-primary-container:#ffd9dd;--m3-on-primary-container:#72333f;--m3-secondary-container:#ffd9dd;--m3-on-secondary-container:#5c3f43;--m3-surface:#fff8f7;--m3-surface-container:#fbeaeb;--m3-surface-container-low:#fff0f1;--m3-surface-container-high:#f6e4e5;--m3-on-surface:#22191a;--m3-on-surface-variant:#524345;--m3-outline:#847374;--m3-outline-variant:#d7c1c3;--m3-error:#ba1a1a;--pink:var(--m3-primary)}
+body.dark{--m3-primary:#ffb2bd;--m3-on-primary:#561d29;--m3-primary-container:#72333f;--m3-on-primary-container:#ffd9dd;--m3-secondary-container:#5c3f43;--m3-on-secondary-container:#ffd9dd;--m3-surface:#191112;--m3-surface-container:#261d1e;--m3-surface-container-low:#22191a;--m3-surface-container-high:#312829;--m3-on-surface:#f0dedf;--m3-on-surface-variant:#d7c1c3;--m3-outline:#9f8c8e;--m3-outline-variant:#524345;--m3-error:#ffb4ab;--pink:var(--m3-primary)}
+.topbar,.sidebar{background:var(--m3-surface-container-low);box-shadow:none}
+.sidebar nav button.active,.planner-nav.active>summary{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+#overview .intro{gap:24px}
+#overview .summary-grid{background:var(--m3-surface-container);border-radius:12px}
+#overview .summary{font-variant-numeric:tabular-nums}
+#overview .summary strong{font-size:1.5rem;line-height:1.33}
+#overview .summary small,#overview .summary p{color:var(--m3-on-surface-variant)}
+#overview .space-card{min-height:48px;border-radius:12px}
+#overview .space-card:hover{background:var(--m3-surface-container-high)}
+#overview .date-card,#overview .tile-icon,#overview .space-icon{background:transparent;box-shadow:none}
+#overview button.primary{color:var(--m3-on-primary);background:var(--m3-primary);border-radius:999px;min-height:44px}
+#overview .sync-note{background:var(--m3-surface-container-low);border-radius:12px;padding:16px}
+#overview :focus-visible,.sidebar :focus-visible,.topbar :focus-visible{outline:2px solid var(--m3-primary);outline-offset:2px}
+@media(max-width:720px){#overview .intro{align-items:flex-start;flex-wrap:wrap}#overview .sync-note{flex-wrap:wrap}}
