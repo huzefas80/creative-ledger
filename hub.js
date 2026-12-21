@@ -4,7 +4,7 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML='<svg class="i
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 let active='overview',theme=localStorage.getItem('hub-theme')||'light';const frames={},queued={};
 function post(module,type,value){const frame=ensureFrame(module);if(frame.dataset.ready==='true')frame.contentWindow.postMessage({hub:true,type,value},location.origin);else(queued[module]??=[]).push({hub:true,type,value})}
-function ensureFrame(module){if(frames[module])return frames[module];const frame=document.createElement('iframe');frame.src='modules/'+module+'.html?v='+(module==='tea'?'20261211-tea-undo':module==='work'?'20261211-invoice-toolbar':'20261202-client-fields');frame.title={work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker'}[module];frame.dataset.ready='false';frame.hidden=active!==module;frame.allow='notifications';$('modules').append(frame);frames[module]=frame;return frame}
+function ensureFrame(module){if(frames[module])return frames[module];const frame=document.createElement('iframe');frame.src='modules/'+module+'.html?v='+(module==='tea'?'20261211-tea-undo':module==='work'?'material-you':'20261202-client-fields');frame.title={work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker'}[module];frame.dataset.ready='false';frame.hidden=active!==module;frame.allow='notifications';$('modules').append(frame);frames[module]=frame;return frame}
 function select(module){if(!['overview','work','reset','tea'].includes(module))module='overview';active=module;location.hash=module;$('overview').hidden=module!=='overview';$('modules').hidden=module==='overview';Object.entries(frames).forEach(([k,f])=>f.hidden=k!==module);if(module!=='overview')ensureFrame(module).hidden=false;$('crumb').textContent={overview:'Overview',work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker'}[module];document.querySelectorAll('.sidebar [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===module));$('planner-nav').classList.toggle('active',module==='reset');if(module!=='reset')$('planner-nav').open=false;else if(!matchMedia('(max-width:720px)').matches)$('planner-nav').open=true;if(module==='overview')refreshOverview()}
 function setTheme(next){theme=next;document.body.classList.toggle('dark',theme==='dark');localStorage.setItem('hub-theme',theme);for(const key of Object.keys(frames))post(key,'theme',theme)}
 window.addEventListener('message',event=>{if(event.origin!==location.origin||!event.data?.hub)return;const m=event.data;if(frames[m.module]?.contentWindow!==event.source)return;if(m.type==='ready'){frames[m.module].dataset.ready='true';post(m.module,'theme',theme);for(const msg of queued[m.module]||[])frames[m.module].contentWindow.postMessage(msg,location.origin);queued[m.module]=[]}if(m.type==='status'){if(m.module==='work'&&/synced/i.test(m.value)&&!/not|failed|error/i.test(m.value)){post('reset','sync');post('tea','sync');refreshOverview()}$('connection-status').textContent=({work:'Work',tea:'Tea',reset:'Planner'}[m.module])+': '+m.value}if(m.type==='view'&&m.module==='reset')highlightPlanner(m.value);if(m.type==='refresh')refreshOverview()});
@@ -47,7 +47,29 @@ highlightPlanner(plannerView);
 
 function todayId(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function dueTasks(){const reset=read('project-reset-data-v1',{});return(reset.tasks||[]).filter(t=>t.status!=='done'&&t.date&&t.date<=todayId()).sort((a,b)=>a.date.localeCompare(b.date))}
-function refreshOverview(){const entries=read('graphicstaan-creative-ledger-v1',[]),reset=read('project-reset-data-v1',{}),date=todayId(),due=dueTasks();$('work-count').textContent=entries.length.toLocaleString('en-IN');$('work-pending').textContent='₹'+entries.filter(e=>e.payment!=='Paid').reduce((n,e)=>n+Number(e.price||0),0).toLocaleString('en-IN');const habits=reset.habits||[],checks=reset.days?.[date]?.checks||[];$('habit-progress').textContent=checks.filter(id=>habits.some(h=>h.id===id)).length+' / '+habits.length;$('task-count').textContent=due.length;$('bell-count').hidden=!due.length;$('bell-count').textContent=due.length;$('today-tasks').innerHTML=due.slice(0,3).map(t=>'<div class="mini-task">'+esc(t.title)+'</div>').join('')||'<p>No overdue tasks. Plan one meaningful thing for today.</p>';$('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});const hour=new Date().getHours();$('greeting').textContent=(hour<12?'Good morning.':hour<18?'Good afternoon.':'Good evening.')+' Make it your day.'}
+function refreshOverview(){
+  const entries=read('graphicstaan-creative-ledger-v1',null);
+  const reset=read('project-reset-data-v1',null);
+  const ledgerKnown=Array.isArray(entries);
+  const plannerKnown=Array.isArray(reset?.habits);
+  const date=todayId();
+  const due=plannerKnown?dueTasks():[];
+  const habits=plannerKnown?reset.habits:[];
+  const checks=reset?.days?.[date]?.checks||[];
+  $('work-count').textContent=ledgerKnown?entries.length.toLocaleString('en-IN'):'—';
+  $('work-pending').textContent=ledgerKnown?'₹'+entries.filter(entry=>entry.payment!=='Paid').reduce((sum,entry)=>sum+Number(entry.price||0),0).toLocaleString('en-IN'):'—';
+  $('habit-progress').textContent=habits.length?checks.filter(id=>habits.some(habit=>habit.id===id)).length+' / '+habits.length:'—';
+  $('task-count').textContent=plannerKnown?due.length:'—';
+  $('ledger-count-note').textContent=ledgerKnown?'Ledger entries on this device':'Ledger data hasn’t loaded';
+  $('ledger-pending-note').textContent=ledgerKnown?'From your local ledger':'Load your ledger to see balances';
+  $('habit-count-note').textContent=!plannerKnown?'Open My Planner to load habits':habits.length?'Habits completed today':'No habits set up';
+  $('task-count-note').textContent=plannerKnown?'Today and carried over':'Open My Planner to load tasks';
+  $('bell-count').hidden=!due.length;
+  $('bell-count').textContent=due.length;
+  $('today-tasks').innerHTML=due.slice(0,3).map(task=>'<div class="mini-task">'+esc(task.title)+'</div>').join('')||
+    (plannerKnown?'<p>No tasks due today.</p>':'<p>Open My Planner to see your tasks.</p>');
+  $('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>select(b.dataset.tab));window.addEventListener('hashchange',()=>select(location.hash.slice(1)));
 const sidebarToggle=$('sidebar-toggle');
 function setSidebarCompact(compact){
