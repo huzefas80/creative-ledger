@@ -63,7 +63,7 @@ function addHabit(value){
 function habitForm(){
   return '<form id="habit-form"><label class="field">New habit<input id="new-habit" maxlength="80" placeholder="e.g. Read for 20 minutes" required></label><button type="submit" class="primary" id="add-habit">Add habit</button></form>';
 }
-function deleteHabitButton(habit){return '<button type="button" class="secondary habit-delete" data-remove="'+esc(habit.id)+'" aria-label="Delete habit: '+esc(habit.name)+'">Delete</button>'}
+function deleteHabitButton(habit){return '<button type="button" class="secondary habit-delete" data-remove="'+esc(habit.id)+'" aria-label="Delete habit: '+esc(habit.name)+'" title="Delete habit">×</button>'}
 function checkHtml(date,canDelete=false){
   if(!db.habits.length)return '<p class="hint">No daily habits yet. <button type="button" class="secondary" data-go="habits">Manage habits</button></p>';
   return db.habits.map(habit=>'<div class="check"><input type="checkbox" id="c-'+esc(habit.id)+'" data-check="'+esc(habit.id)+'" '+(rec(date).checks.includes(habit.id)?'checked':'')+'><label for="c-'+esc(habit.id)+'">'+esc(habit.name)+'</label>'+(canDelete?deleteHabitButton(habit):'')+'</div>').join('');
