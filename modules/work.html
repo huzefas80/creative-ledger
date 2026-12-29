@@ -107,10 +107,10 @@ function selectedBillingEntries(){
 function billingLabel(month){
   return new Date(month+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
 }
-function visible(){
+function visible(payment=$('payment').value){
   const rows=customerRows(),month=$('month').value;
   const selected=month==='current'?currentBillingKey():month;
-  return rows.filter(r=>(!selected||billingKey(r)===selected)&&(!$('brand').value||r.brand===$('brand').value)&&(!$('payment').value||r.payment===$('payment').value)&&[r.name,r.brand,r.link].join(' ').toLowerCase().includes($('search').value.toLowerCase()));
+  return rows.filter(r=>(!selected||billingKey(r)===selected)&&(!$('brand').value||r.brand===$('brand').value)&&(!payment||r.payment===payment)&&[r.name,r.brand,r.link].join(' ').toLowerCase().includes($('search').value.toLowerCase()));
 }
 let customOptions={brand:[],format:[]};try{customOptions=JSON.parse(localStorage.getItem('creative-ledger-options-v1'))||customOptions}catch{}
 let creativeSelectionMode=false;const selectedCreatives=new Set();const selectedOptions={brand:new Set(),format:new Set()};let tablePage=1;let choiceCache=null;
@@ -232,7 +232,7 @@ f.onsubmit=async event=>{
 $('body').onclick=async e=>{const target=e.target.closest('button');if(!target)return;e={target};if(e.target.dataset.edit)openCreative(e.target.dataset.edit);if(e.target.dataset.delete)try{await persist(entries.filter(r=>r.id!==e.target.dataset.delete))}catch{}};
 $('current-month').onclick=()=>{$('month').value='current';rememberMonth();tablePage=1;render()};
 function byWorkDate(a,b){return (a.date||'9999').localeCompare(b.date||'9999')}
-function invoiceSelection(){const selected=$('month').value;if(!selected)return null;const month=selected==='current'?currentBillingKey():selected;return {month,rows:visible().sort((a,b)=>byWorkDate(a,b)||a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name))};}
+function billingExportSelection(payment){const selected=$('month').value;if(!selected)return null;const month=selected==='current'?currentBillingKey():selected;return {month,rows:visible(payment).sort((a,b)=>byWorkDate(a,b)||a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name))};}
 function exportPeriod(month,hourly){
   if(!hourly)return billingLabel(month);
   const label=date=>new Date(date+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -374,7 +374,7 @@ document.querySelectorAll('.sheet [contenteditable]').forEach(el=>el.removeAttri
 <\/script>
 <\/body><\/html>`;
 }
-$('pdf').onclick=()=>{const selection=invoiceSelection();if(!selection){alert('Select a month in the Month filter before creating an invoice.');$('month-calendar-open').focus();return;}if(!selection.rows.length){alert('No entries match the selected billing month and filters.');return;}const win=window.open('','_blank');if(!win){alert('Allow pop-ups for this app, then try again.');return;}win.document.write(invoiceDocument(selection.month,selection.rows));win.document.close();win.focus();};
+$('pdf').onclick=()=>{const selection=billingExportSelection('Pending');if(!selection){alert('Select a month in the Month filter before creating an invoice.');$('month-calendar-open').focus();return;}if(!selection.rows.length){alert('No unpaid entries match the selected billing month and filters.');return;}const win=window.open('','_blank');if(!win){alert('Allow pop-ups for this app, then try again.');return;}win.document.write(invoiceDocument(selection.month,selection.rows));win.document.close();win.focus();};
 
 let calendarMonth;
 function drawBillingCalendar(){
@@ -592,7 +592,7 @@ $('hours-file').onchange=async event=>{
 };
 let worksheetAssets;
 function loadWorksheetScript(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('Could not load PDF tools. Please retry.'))};document.head.append(script)})}
-$('worksheet-pdf').onclick=async()=>{const button=$('worksheet-pdf'),selection=invoiceSelection();if(!selection){$('ledger-sync-message').textContent='Choose a month before downloading the worksheet.';$('month-calendar-open').focus();return}if(!selection.rows.length){$('ledger-sync-message').textContent='No entries match the selected billing month and filters.';return}const label=button.textContent;button.disabled=true;button.textContent='Preparing worksheet…';try{if(!worksheetAssets)worksheetAssets=(async()=>{await loadWorksheetScript('../assets/vendor/jspdf-4.2.1.umd.min.js');await loadWorksheetScript('worksheet-pdf.js?v=20261211-creative-totals');const api=window.GraphicstaanWorksheet;const [fonts,logo]=await Promise.all([api.loadFonts(),api.loadLogo(new URL('../assets/graphicstaan-primary.svg',location.href).href)]);return{api,fonts,logo}})().catch(e=>{worksheetAssets=null;throw e});const {api,fonts,logo}=await worksheetAssets;const hourly=selection.rows[0].customer==='saifee',period=exportPeriod(selection.month,hourly);const pdf=api.buildWorksheetPDF(window.jspdf.jsPDF,selection.rows,{period,fonts,logo,hourly,scope:hourly?'Saifee Creations':'Selected month and filters'});pdf.save('Graphicstaan-'+(hourly?'Saifee-':'')+'Worksheet-'+selection.month+'.pdf');$('ledger-sync-message').textContent='Worksheet PDF downloaded · '+selection.rows.length+' entries'}catch(e){$('ledger-sync-message').textContent=e.message||'Worksheet download failed. Please retry.'}finally{button.disabled=false;button.textContent=label}};
+$('worksheet-pdf').onclick=async()=>{const button=$('worksheet-pdf'),selection=billingExportSelection();if(!selection){$('ledger-sync-message').textContent='Choose a month before downloading the worksheet.';$('month-calendar-open').focus();return}if(!selection.rows.length){$('ledger-sync-message').textContent='No entries match the selected billing month and filters.';return}const label=button.textContent;button.disabled=true;button.textContent='Preparing worksheet…';try{if(!worksheetAssets)worksheetAssets=(async()=>{await loadWorksheetScript('../assets/vendor/jspdf-4.2.1.umd.min.js');await loadWorksheetScript('worksheet-pdf.js?v=20261211-creative-totals');const api=window.GraphicstaanWorksheet;const [fonts,logo]=await Promise.all([api.loadFonts(),api.loadLogo(new URL('../assets/graphicstaan-primary.svg',location.href).href)]);return{api,fonts,logo}})().catch(e=>{worksheetAssets=null;throw e});const {api,fonts,logo}=await worksheetAssets;const hourly=selection.rows[0].customer==='saifee',period=exportPeriod(selection.month,hourly);const pdf=api.buildWorksheetPDF(window.jspdf.jsPDF,selection.rows,{period,fonts,logo,hourly,scope:hourly?'Saifee Creations':'Selected month and filters'});pdf.save('Graphicstaan-'+(hourly?'Saifee-':'')+'Worksheet-'+selection.month+'.pdf');$('ledger-sync-message').textContent='Worksheet PDF downloaded · '+selection.rows.length+' entries'}catch(e){$('ledger-sync-message').textContent=e.message||'Worksheet download failed. Please retry.'}finally{button.disabled=false;button.textContent=label}};
 </script><script src="../bridge.js?v=20261202-worksheet-pdf" data-module="work"></script></body></html>
 
 
