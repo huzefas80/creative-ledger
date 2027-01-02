@@ -337,3 +337,21 @@ body.has-context .app{margin-left:calc(var(--rail-width) + var(--context-width))
   .app,body.has-context .app{margin-left:0}
 }
 @media(max-width:360px){.workspace-name{max-width:90px}.workspace-menu summary{gap:4px}.top-actions button{min-width:32px}}
+
+/* Graphicstaan violet keeps the workspace rail recognizable in either theme. */
+body.dark .sidebar,body:not(.dark) .sidebar{
+  background:linear-gradient(180deg,#392b78 0%,#160e44 100%);
+  border-color:#160e44;
+  backdrop-filter:none;
+}
+body.dark .sidebar #sidebar-navigation>button,body:not(.dark) .sidebar #sidebar-navigation>button{
+  color:#f0edf9;background:transparent;
+}
+body.dark .sidebar #sidebar-navigation>button:not(.active):hover,body:not(.dark) .sidebar #sidebar-navigation>button:not(.active):hover{
+  color:#fff;background:#ffffff1a;
+}
+body.dark .sidebar #sidebar-navigation>button.active,body:not(.dark) .sidebar #sidebar-navigation>button.active{
+  color:#fff;background:transparent;font-weight:600;
+}
+.sidebar #sidebar-navigation>button.active i{background:#fff;color:#160e44}
+body.dark .sidebar #sidebar-navigation>button:focus-visible,body:not(.dark) .sidebar #sidebar-navigation>button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
