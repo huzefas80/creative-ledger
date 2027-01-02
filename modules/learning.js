@@ -14,7 +14,7 @@ const clamp=(n,max)=>Math.max(0,Math.min(max,Math.round(Number(n)||0)));
 const clone=x=>JSON.parse(JSON.stringify(x));
 const valid=x=>x?.version===1&&x.course&&Array.isArray(x.sessions)&&Array.isArray(x.assignments)&&x.progress&&typeof x.progress==="object"&&x.sessions.every(s=>s.id&&s.date&&s.start&&s.end&&s.title)&&x.assignments.every(a=>a.id&&a.title);
 const bar=(n,den,ok=false)=>'<div class="bar '+(ok?"ok":"")+'" role="progressbar" aria-valuenow="'+clamp(n,den)+'" aria-valuemin="0" aria-valuemax="'+den+'"><span style="width:'+clamp(n/Math.max(den,1)*100,100)+'%"></span></div>';
-let data=null,pending={},repo="",range="week",busy=false,again=false,timer=0,draft=null,editingSessionId=null,editingDraft=null;
+let data=null,pending={},repo="",range="week",busy=false,again=false,timer=0,draft=null,editingSessionId=null,editingDraft=null,selectedSessionId=null;
 function config(){
   try{const c=JSON.parse(localStorage.getItem("ledger-github-config")||"null"),s=JSON.parse(sessionStorage.getItem("hub-github-session")||"null");
     if(!c?.repo||!/^[-\w.]+\/[-\w.]+$/.test(c.repo))return null;
@@ -23,7 +23,7 @@ function config(){
 }
 const cacheKey=()=>CACHE+":"+repo;
 function saveCache(){if(!repo||!data)return;try{localStorage.setItem(cacheKey(),JSON.stringify({data,pending}))}catch{notice("Storage is full; keep this page open and sync.",true)}}
-function loadCache(next){repo=next;data=null;pending={};draft=null;editingSessionId=null;editingDraft=null;try{const c=JSON.parse(localStorage.getItem(cacheKey())||"null");if(valid(c?.data)){data=c.data;pending=c.pending||{};apply(data,pending)}}catch{}}
+function loadCache(next){repo=next;data=null;pending={};draft=null;editingSessionId=null;editingDraft=null;selectedSessionId=null;try{const c=JSON.parse(localStorage.getItem(cacheKey())||"null");if(valid(c?.data)){data=c.data;pending=c.pending||{};apply(data,pending)}}catch{}}
 function notice(msg,error=false){$("notice").textContent=msg;$("notice").classList.toggle("error",error);if(parent!==window)parent.postMessage({hub:true,module:"learning",type:"status",value:msg},location.origin)}
 function normalLog(x,id,v){
   if(!v||typeof v!=="object"||!/^[-\w.]+$/.test(id))return null;
@@ -84,7 +84,7 @@ function toggleSession(id,checked){
   if(checked&&(!prior||prior.source==="auto")){
     const original=data.sessions.find(x=>x.id===id)||s;values["schedule:"+id]=completionEdit(original)
   }else if(!checked&&prior?.source==="auto")values["schedule:"+id]=null;
-  if(checked&&range!=="all"&&range!=="pending"&&values["schedule:"+id]&&values["schedule:"+id].date!==s.date)range="all";
+  if(checked&&range!=="all"&&range!=="pending"&&values["schedule:"+id]&&values["schedule:"+id].date!==s.date){selectedSessionId=id;range="selected"}
   patch(values)
 }
 function openInlineEdit(id){
@@ -105,10 +105,12 @@ function render(){
   const studyMinutes=completed.reduce((sum,s)=>sum+sessionDuration(s),0)+logs.filter(l=>!l.sessionId||!used.has(l.sessionId)).reduce((sum,l)=>sum+l.minutes,0);
   const done=completed.length,days=delta(c.refundDeadline,day),ready=watched>=c.minimumMinutes&&approved===assignments.length;
   let link="";try{if(new URL(c.url).protocol==="https:")link='<a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Open course ↗</a>'}catch{}
-  const list=sessions.filter(s=>range==="all"||range==="today"&&s.date===day||range==="week"&&s.date>=day&&s.date<=shift(day,6)||range==="pending"&&s.date<=day&&!p.sessionStates?.[s.id]);
+  const selected=sessions.find(s=>s.id===selectedSessionId);
+  if(range==="selected"&&!selected)range="week";
+  const list=sessions.filter(s=>range==="all"||range==="today"&&s.date===day||range==="week"&&s.date>=day&&s.date<=shift(day,6)||range==="pending"&&s.date<=day&&!p.sessionStates?.[s.id]||range==="selected"&&s.date===selected?.date);
   let timeline="";
   const grouped=new Map();for(const s of list){if(!grouped.has(s.date))grouped.set(s.date,[]);grouped.get(s.date).push(s)}
-  const extraLogs=logs.filter(l=>!l.sessionId&&(range==="all"||range==="today"&&l.date===day||range==="week"&&l.date>=day&&l.date<=shift(day,6)));
+  const extraLogs=logs.filter(l=>!l.sessionId&&(range==="all"||range==="today"&&l.date===day||range==="week"&&l.date>=day&&l.date<=shift(day,6)||range==="selected"&&l.date===selected?.date));
   for(const l of extraLogs){if(!grouped.has(l.date))grouped.set(l.date,[]);grouped.get(l.date).push({...l,title:l.note||"Extra study",legacyExtra:true})}
   for(const [date,items] of [...grouped].sort(([a],[b])=>a.localeCompare(b))){
     timeline+='<section class="date-group '+(date===day?"today ":"")+'"><div class="date-head"><h3>'+esc(fmt(date))+'</h3>'+(date===day?'<span class="badge">Today</span>':"")+'</div><div class="date-sessions '+(items.length===1?"single":"")+'">';
@@ -120,13 +122,13 @@ function render(){
         timeline+='<div class="session-row slot-editing"><form class="slot-edit" data-slot-form="'+esc(s.id)+'"><b class="slot-edit-title">'+esc(s.title)+'</b><div class="slot-fields"><label>Date<input id="slot-date" data-slot-date type="date" value="'+esc(d.date)+'" required></label><label>Start<input id="slot-start" data-slot-start type="time" value="'+esc(d.start)+'" required></label><label>End<input id="slot-end" data-slot-end type="time" value="'+esc(d.end)+'" required></label><div class="slot-buttons"><button type="button" data-slot-cancel>Cancel</button><button type="submit" class="primary">Save</button></div></div><small class="slot-error" role="alert"></small></form></div>';
       }else{
         const overnight=clockMinutes(s.end)<clockMinutes(s.start)||s.legacyMinutes===1440;
-        timeline+='<div class="session-row"><label class="session '+(checked?"done":"")+'"><input id="session-'+esc(s.id)+'" type="checkbox" data-session="'+esc(s.id)+'" '+(checked?"checked":"")+'><span><span class="time">'+esc(time(s.start)+" – "+time(s.end)+(overnight?" (+1 day)":""))+'</span><span class="label">'+esc(s.title)+'</span></span></label><button type="button" class="session-log" data-edit-session="'+esc(s.id)+'" aria-label="'+esc("Edit date and time for "+s.title)+'">Edit</button></div>';
+        timeline+='<div class="session-row '+(s.id===selectedSessionId?"selected-session":"")+'"><label class="session '+(checked?"done":"")+'"><input id="session-'+esc(s.id)+'" type="checkbox" data-session="'+esc(s.id)+'" '+(checked?"checked":"")+'><span><span class="time">'+esc(time(s.start)+" – "+time(s.end)+(overnight?" (+1 day)":""))+'</span><span class="label">'+esc(s.title)+'</span></span></label><button type="button" class="session-log" data-edit-session="'+esc(s.id)+'" aria-label="'+esc("Edit date and time for "+s.title)+'">Edit</button></div>';
       }
     }
     timeline+="</div></section>";
   }
   if(!timeline)timeline='<p class="empty">No sessions in this view. Select All dates to see your full timetable.</p>';
-  const slots=[["today","Today"],["week","Next 7 days"],["pending","Due / overdue"],["all","All dates"]];
+  const slots=[["today","Today"],["week","Next 7 days"],["pending","Due / overdue"],["all","All dates"]];if(selected&&range==="selected")slots.splice(1,0,["selected",dateOnly(selected.date)]);
   const assignmentRows=assignments.map((a,i)=>{const state=p.assignmentStates?.[a.id]||"todo";return '<div class="assignment"><span class="number">'+String(i+1).padStart(2,"0")+'</span><span><b>'+esc(a.title)+'</b><small>Module '+esc(a.module)+' · '+esc(dateOnly(a.due))+'</small></span><select aria-label="'+esc(a.title+" status")+'" id="assignment-'+esc(a.id)+'" class="'+esc(state)+'" data-assignment="'+esc(a.id)+'">'+[["todo","To do"],["submitted","Submitted"],["approved","Approved"],["revision","Revise"]].map(([v,t])=>'<option value="'+v+'" '+(state===v?"selected":"")+'>'+t+'</option>').join("")+'</select></div>'}).join("");
   const log=draft||{h:Math.floor(watched/60),m:watched%60,l:lectures};
 
@@ -148,11 +150,11 @@ function render(){
       if(!edited){form.querySelector(".slot-error").textContent="Choose a valid date and different start and end times.";return}
       const before=effectiveSessions(data).find(s=>s.id===id);
       editingSessionId=null;editingDraft=null;
-      if(before?.date!==edited.date&&range!=="all")range="all";
-      patch({["schedule:"+id]:edited});document.getElementById("session-"+id)?.scrollIntoView({block:"nearest"})
+      if(before?.date!==edited.date&&range!=="all"){selectedSessionId=id;range="selected"}
+      patch({["schedule:"+id]:edited})
     }
   });
-  document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{range=b.dataset.range;editingSessionId=null;editingDraft=null;render();$("schedule").scrollTop=0;document.querySelector('[data-range="'+range+'"]')?.focus()});
+  document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{range=b.dataset.range;if(range!=="selected")selectedSessionId=null;editingSessionId=null;editingDraft=null;render();$("schedule").scrollTop=0;document.querySelector('[data-range="'+range+'"]')?.focus()});
   document.querySelectorAll("[data-session]").forEach(b=>b.onchange=()=>toggleSession(b.dataset.session,b.checked));
   document.querySelectorAll("[data-assignment]").forEach(b=>b.onchange=()=>patch({["assignment:"+b.dataset.assignment]:b.value}));
   document.querySelectorAll("[data-milestone]").forEach(b=>b.onchange=()=>patch({[b.dataset.milestone]:b.checked}));
@@ -199,7 +201,7 @@ let plannerFocus=null;const plannerToggles=new Map();
 function flushPlannerMessages(){
   if(!data)return;
   for(const [id,checked] of plannerToggles){plannerToggles.delete(id);if(data.sessions.some(s=>s.id===id)&&!!data.progress.sessionStates?.[id]!==checked)toggleSession(id,checked)}
-  if(plannerFocus){const id=plannerFocus;plannerFocus=null;if(data.sessions.some(s=>s.id===id)){range="all";editingSessionId=null;editingDraft=null;render();const input=document.getElementById("session-"+id);input?.scrollIntoView({block:"center"});input?.focus({preventScroll:true})}}
+  if(plannerFocus){const id=plannerFocus;plannerFocus=null;const selected=effectiveSessions(data).find(s=>s.id===id);if(selected){selectedSessionId=id;range=selected.date===today()?"today":"selected";editingSessionId=null;editingDraft=null;document.activeElement?.blur?.();render();$("schedule").scrollTop=0;window.scrollTo(0,0)}}
 }
 window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||!e.data?.hub)return;if(e.data.type==="theme")document.body.classList.toggle("hub-dark",e.data.value==="dark");if(e.data.type==="sync"||e.data.type==="show")sync();if(e.data.type==="focus-session"&&typeof e.data.value==="string"){plannerFocus=e.data.value;flushPlannerMessages()}if(e.data.type==="toggle-session"&&typeof e.data.value?.id==="string"&&typeof e.data.value.checked==="boolean"){plannerToggles.set(e.data.value.id,e.data.value.checked);flushPlannerMessages()}});
 window.addEventListener("focus",sync);

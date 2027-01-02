@@ -48,3 +48,6 @@ main{max-width:1200px;margin:0 auto;padding:24px 30px 46px}h1,h2,h3,p{margin:0}h
 @media(max-width:580px){.date-group{grid-template-columns:minmax(0,1fr);padding:7px 0}.date-sessions,.date-sessions.single{grid-template-columns:minmax(0,1fr)}.date-group .session-row{border-left:0;padding:9px 8px}.date-sessions>div:nth-child(n+3){border-top:0}.slot-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.slot-fields>label:first-child{grid-column:1/-1}.slot-buttons{grid-column:1/-1}.slot-editing{border-radius:7px}}
 
 #notice{margin:14px 0 0!important;padding:4px 0;font-size:11px;color:var(--muted)}#notice.error{color:var(--accent)}
+
+/* A planner-opened session is indicated visually, without forcing focus or scrolling. */
+.date-group .session-row.selected-session{background:var(--soft);box-shadow:inset 3px 0 var(--accent);border-radius:5px}
