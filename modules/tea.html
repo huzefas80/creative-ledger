@@ -174,7 +174,7 @@ function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))r
 </tr>`);}const dates=weekDates(month,start,end),weeklyStatus=weekPayment(state,dates);const paidTotal=dates.reduce((n,d)=>n+(payment(state,d)==='Paid'?rates[state.entries[d]||'None']*quantity(state,d):0),0);fragments.push(`<section class="week">
 <div class="weekhead">
 <h2>
-<span class="week-num">0${Math.ceil(start/7)}</span> Week ${Math.ceil(start/7)}</h2>
+Week ${Math.ceil(start/7)}</h2>
 <span>${start}–${end} ${new Date(y,m-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</span>
 </div>
 <div class="tablewrap" role="region" aria-label="Weekly beverage entries">
