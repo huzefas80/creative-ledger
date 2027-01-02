@@ -213,3 +213,11 @@ dialog { border-radius: 18px; }
 #modules:has(>iframe[title="Learning"]:not([hidden])){padding:0!important;background:#f5f4f9}
 #modules>iframe[title="Learning"]{border-radius:0!important;background:#f5f4f9}
 body.dark .app:has(iframe[title="Learning"]:not([hidden])),body.dark #modules:has(>iframe[title="Learning"]:not([hidden])),body.dark #modules>iframe[title="Learning"]{background:#100c24}
+
+/* All workspace sync status belongs in a compact footer, not a row above content. */
+.app:has(#modules:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
+.app:has(#modules:not([hidden])) > #modules{grid-row:2;min-height:0;align-self:stretch}
+.app:has(#modules:not([hidden])) > #connection-status{grid-row:3;align-self:end}
+#connection-status{min-height:0;padding:5px 24px 7px;font-size:11px;line-height:1.4;color:var(--muted);border-top:1px solid var(--line);background:var(--bg)}
+#connection-status[hidden]{display:none!important}
+@media(max-width:720px){#connection-status{padding:5px 14px 7px;font-size:10px}}
