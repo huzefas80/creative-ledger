@@ -4,15 +4,15 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML='<svg class="i
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
 let active='overview',theme=localStorage.getItem('hub-theme')||'light';const frames={},queued={};
 function post(module,type,value){const frame=ensureFrame(module);if(frame.dataset.ready==='true')frame.contentWindow.postMessage({hub:true,type,value},location.origin);else(queued[module]??=[]).push({hub:true,type,value})}
-function ensureFrame(module){if(frames[module])return frames[module];const frame=document.createElement('iframe');frame.src='modules/'+module+'.html?v='+(module==='learning'?'20270103-inline-edit':module==='tea'?'20261211-tea-undo':module==='work'?'20261229-inline-ledger':'20270103-planner-nav');frame.title={work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker',learning:'Learning'}[module];frame.dataset.ready='false';frame.hidden=active!==module;frame.allow='notifications';$('modules').append(frame);frames[module]=frame;return frame}
-function select(module){if(!['overview','work','reset','tea','learning'].includes(module))module='overview';active=module;location.hash=module;$('overview').hidden=module!=='overview';$('modules').hidden=module==='overview';Object.entries(frames).forEach(([k,f])=>f.hidden=k!==module);if(module!=='overview')ensureFrame(module).hidden=false;if(module==='learning')post('learning','show');$('crumb').textContent={overview:'Overview',work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker',learning:'Learning'}[module];document.querySelectorAll('.sidebar [data-tab]').forEach(button=>{
+function ensureFrame(module){if(frames[module])return frames[module];const frame=document.createElement('iframe');frame.src='modules/'+module+'.html?v='+(module==='learning'?'20270103-planner-integration':module==='tea'?'20261211-tea-undo':module==='work'?'20261229-inline-ledger':'20270103-planner-integration');frame.title={work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker',learning:'Learning'}[module];frame.dataset.ready='false';frame.hidden=active!==module;frame.allow='notifications';$('modules').append(frame);frames[module]=frame;return frame}
+function select(module){if(!['overview','work','reset','tea','learning'].includes(module))module='overview';active=module;$('connection-status').hidden=module==='learning';location.hash=module;$('overview').hidden=module!=='overview';$('modules').hidden=module==='overview';Object.entries(frames).forEach(([k,f])=>f.hidden=k!==module);if(module!=='overview')ensureFrame(module).hidden=false;if(module==='learning')post('learning','show');$('crumb').textContent={overview:'Overview',work:'Creative Ledger',reset:'My Planner',tea:'Tea Tracker',learning:'Learning'}[module];document.querySelectorAll('.sidebar [data-tab]').forEach(button=>{
   const selected=button.dataset.tab===module;
   button.classList.toggle('active',selected);
   if(selected)button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
 });$('planner-nav').classList.toggle('active',module==='reset');const plannerSummary=$('planner-nav').querySelector('summary');if(module==='reset')plannerSummary.setAttribute('aria-current','page');else plannerSummary.removeAttribute('aria-current');if(module!=='reset')$('planner-nav').open=false;else if(!matchMedia('(max-width:720px)').matches)$('planner-nav').open=true;if(module==='overview')refreshOverview()}
 function setTheme(next){theme=next;document.body.classList.toggle('dark',theme==='dark');localStorage.setItem('hub-theme',theme);for(const key of Object.keys(frames))post(key,'theme',theme)}
-window.addEventListener('message',event=>{if(event.origin!==location.origin||!event.data?.hub)return;const m=event.data;if(frames[m.module]?.contentWindow!==event.source)return;if(m.type==='ready'){frames[m.module].dataset.ready='true';post(m.module,'theme',theme);for(const msg of queued[m.module]||[])frames[m.module].contentWindow.postMessage(msg,location.origin);queued[m.module]=[]}if(m.type==='status'){if(m.module==='work'&&/synced/i.test(m.value)&&!/not|failed|error/i.test(m.value)){post('reset','sync');post('tea','sync');if(frames.learning)post('learning','sync');refreshOverview()}$('connection-status').textContent=({work:'Work',tea:'Tea',reset:'Planner',learning:'Learning'}[m.module])+': '+m.value}if(m.type==='view'&&m.module==='reset')highlightPlanner(m.value);if(m.type==='refresh')refreshOverview()});
+window.addEventListener('message',event=>{if(event.origin!==location.origin||!event.data?.hub)return;const m=event.data;if(frames[m.module]?.contentWindow!==event.source)return;if(m.type==='ready'){frames[m.module].dataset.ready='true';post(m.module,'theme',theme);for(const msg of queued[m.module]||[])frames[m.module].contentWindow.postMessage(msg,location.origin);queued[m.module]=[]}if(m.type==='status'){if(m.module==='work'&&/synced/i.test(m.value)&&!/not|failed|error/i.test(m.value)){post('reset','sync');post('tea','sync');if(frames.learning)post('learning','sync');refreshOverview()}if(m.module!=='learning'||active==='learning')$('connection-status').textContent=({work:'Work',tea:'Tea',reset:'Planner',learning:'Learning'}[m.module])+': '+m.value}if(m.type==='view'&&m.module==='reset')highlightPlanner(m.value);if(m.type==='learning-open'&&m.module==='reset'&&typeof m.value==='string')openLearningSession(m.value);if(m.type==='learning-toggle'&&m.module==='reset'&&typeof m.value?.id==='string'&&typeof m.value.checked==='boolean')post('learning','toggle-session',m.value);if(m.type==='refresh')refreshOverview()});
 
 const plannerViewNames={dashboard:'Today',planner:'To-do list',calendar:'Calendar',habits:'Habits',notes:'Notes',settings:'Settings'};
 const plannerRoot={dashboard:'dashboard',planner:'planner',inbox:'planner',tasks:'planner',priorities:'planner',calendar:'calendar',upcoming:'calendar',habits:'habits',detox:'habits',history:'habits',analytics:'habits',notes:'notes',journal:'notes',goals:'notes',settings:'settings',health:'settings',finance:'settings',reset:'settings'};
@@ -43,28 +43,31 @@ $('planner-nav').querySelector('summary').onclick = event => {
 highlightPlanner(plannerView);
 
 function todayId(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function dueTasks(){const reset=read('project-reset-data-v1',{});return(reset.tasks||[]).filter(t=>t.status!=='done'&&t.date&&t.date<=todayId()).sort((a,b)=>a.date.localeCompare(b.date))}
+function learningTasks(){return window.hubLearningTasks?.()||[]}
+function openLearningSession(id){select('learning');post('learning','focus-session',id)}
+function dueTasks(){const reset=read('project-reset-data-v1',{});return[...(reset.tasks||[]),...learningTasks()].filter(t=>t.status!=='done'&&t.date&&t.date<=todayId()).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')))}
+function previewTasks(due,date){const rows=due.slice(0,3),known=new Set(rows.map(t=>t.id));for(const t of due)if(t.learning&&t.date===date&&!known.has(t.id)){rows.push(t);known.add(t.id)}return rows}
 function refreshOverview(){
   const entries=read('graphicstaan-creative-ledger-v1',null);
   const reset=read('project-reset-data-v1',null);
   const ledgerKnown=Array.isArray(entries);
   const plannerKnown=Array.isArray(reset?.habits);
   const date=todayId();
-  const due=plannerKnown?dueTasks():[];
+  const learningKnown=learningTasks().length>0;const due=dueTasks();
   const habits=plannerKnown?reset.habits:[];
   const checks=reset?.days?.[date]?.checks||[];
   $('work-count').textContent=ledgerKnown?entries.length.toLocaleString('en-IN'):'—';
   $('work-pending').textContent=ledgerKnown?'₹'+entries.filter(entry=>entry.payment!=='Paid').reduce((sum,entry)=>sum+Number(entry.price||0),0).toLocaleString('en-IN'):'—';
   $('habit-progress').textContent=habits.length?checks.filter(id=>habits.some(habit=>habit.id===id)).length+' / '+habits.length:'—';
-  $('task-count').textContent=plannerKnown?due.length:'—';
+  $('task-count').textContent=(plannerKnown||learningKnown)?due.length:'—';
   $('ledger-count-note').textContent=ledgerKnown?'Ledger entries on this device':'Ledger data hasn’t loaded';
   $('ledger-pending-note').textContent=ledgerKnown?'From your local ledger':'Load your ledger to see balances';
   $('habit-count-note').textContent=!plannerKnown?'Open My Planner to load habits':habits.length?'Habits completed today':'No habits set up';
-  $('task-count-note').textContent=plannerKnown?'Today and carried over':'Open My Planner to load tasks';
+  $('task-count-note').textContent=(plannerKnown||learningKnown)?'Today and carried over':'Open My Planner to load tasks';
   $('bell-count').hidden=!due.length;
   $('bell-count').textContent=due.length;
-  $('today-tasks').innerHTML=due.slice(0,3).map(task=>'<div class="mini-task">'+esc(task.title)+'</div>').join('')||
-    (plannerKnown?'<p>No tasks due today.</p>':'<p>Open My Planner to see your tasks.</p>');
+  $('today-tasks').innerHTML=previewTasks(due,date).map(task=>task.learning?'<button type="button" class="mini-task learning-preview" data-learning-preview="'+esc(task.learningId)+'"><span>'+esc(task.title)+'</span><small>Learning · '+esc(task.time)+'–'+esc(task.end)+'</small></button>':'<div class="mini-task">'+esc(task.title)+'</div>').join('')||((plannerKnown||learningKnown)?'<p>No tasks due today.</p>':'<p>Open My Planner to see your tasks.</p>');
+  document.querySelectorAll("[data-learning-preview]").forEach(b=>b.onclick=()=>openLearningSession(b.dataset.learningPreview));
   $('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>select(b.dataset.tab));window.addEventListener('hashchange',()=>select(location.hash.slice(1)));
@@ -82,7 +85,7 @@ sidebarToggle.onclick=()=>{
   setSidebarCompact(compact);
   try{localStorage.setItem('hub-sidebar-compact',String(compact))}catch{}
 };
-$('theme').onclick=()=>setTheme(theme==='light'?'dark':'light');$('connect').onclick=$('setup-sync').onclick=()=>{select('work');post('work','connect')};$('sync').onclick=()=>{post('work','sync');post('reset','sync');post('tea','sync');if(frames.learning)post('learning','sync')};$('open-planner').onclick=()=>{select('reset');post('reset','planner')};$('bell').onclick=()=>{const due=dueTasks();$('notification-list').innerHTML=due.map(t=>'<div class="alert-item"><strong>'+esc(t.title)+'</strong><small>'+esc(t.date)+' '+esc(t.time||'')+(t.date<todayId()?' · Carried over':'')+'</small></div>').join('')||(Array.isArray(read('project-reset-data-v1',null)?.habits)?'<p>You’re all caught up.</p>':'<p>Open My Planner to load your tasks and reminders.</p>');$('notifications').showModal()};$('close-notifications').onclick=()=>$('notifications').close();$('view-planner').onclick=()=>{$('notifications').close();select('reset');post('reset','planner')};window.addEventListener('storage',refreshOverview);window.addEventListener('focus',refreshOverview);setInterval(refreshOverview,30000);setTheme(theme);select(location.hash.slice(1)||'overview');ensureFrame('work');ensureFrame('reset');
+$('theme').onclick=()=>setTheme(theme==='light'?'dark':'light');$('connect').onclick=$('setup-sync').onclick=()=>{select('work');post('work','connect')};$('sync').onclick=()=>{post('work','sync');post('reset','sync');post('tea','sync');if(frames.learning)post('learning','sync')};$('open-planner').onclick=()=>{select('reset');post('reset','planner')};$('bell').onclick=()=>{const due=dueTasks();$('notification-list').innerHTML=due.map(t=>'<div class="alert-item"><strong>'+esc(t.title)+'</strong><small>'+esc(t.date)+' '+esc(t.time||'')+(t.date<todayId()?' · Carried over':'')+'</small></div>').join('')||(Array.isArray(read('project-reset-data-v1',null)?.habits)?'<p>You’re all caught up.</p>':'<p>Open My Planner to load your tasks and reminders.</p>');$('notifications').showModal()};$('close-notifications').onclick=()=>$('notifications').close();$('view-planner').onclick=()=>{$('notifications').close();select('reset');post('reset','planner')};window.addEventListener('storage',refreshOverview);window.addEventListener('focus',refreshOverview);setInterval(refreshOverview,30000);setTheme(theme);select(location.hash.slice(1)||'overview');ensureFrame('work');ensureFrame('reset');ensureFrame('learning');
 
 
 

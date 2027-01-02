@@ -190,12 +190,18 @@ async function sync(){
       }
       if(config()?.repo!==startRepo)throw new Error("Sync account changed. Try again.");
       for(const [key,value] of Object.entries(sent))if(pending[key]===value)delete pending[key];
-      const shown=apply(merged,pending);const changed=JSON.stringify(data)!==JSON.stringify(shown);data=shown;saveCache();if(changed)render();notice(Object.keys(pending).length?"Changes queued for private sync…":"Learning plan synced privately");if(Object.keys(pending).length)again=true;break
+      const shown=apply(merged,pending);const changed=JSON.stringify(data)!==JSON.stringify(shown);data=shown;saveCache();if(changed)render();flushPlannerMessages();notice(Object.keys(pending).length?"Changes queued for private sync…":"Learning plan synced privately");if(Object.keys(pending).length)again=true;break
     }
   }catch(e){notice(e.status===404?"No learning timetable found in the connected private repository.":e.message+" Your local progress is retained.",true);if(!data)render()}
   finally{busy=false;if(again){again=false;clearTimeout(timer);timer=setTimeout(sync,600)}}
 }
-window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||!e.data?.hub)return;if(e.data.type==="theme")document.body.classList.toggle("hub-dark",e.data.value==="dark");if(e.data.type==="sync"||e.data.type==="show")sync()});
+let plannerFocus=null;const plannerToggles=new Map();
+function flushPlannerMessages(){
+  if(!data)return;
+  for(const [id,checked] of plannerToggles){plannerToggles.delete(id);if(data.sessions.some(s=>s.id===id)&&!!data.progress.sessionStates?.[id]!==checked)toggleSession(id,checked)}
+  if(plannerFocus){const id=plannerFocus;plannerFocus=null;if(data.sessions.some(s=>s.id===id)){range="all";editingSessionId=null;editingDraft=null;render();const input=document.getElementById("session-"+id);input?.scrollIntoView({block:"center"});input?.focus({preventScroll:true})}}
+}
+window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||!e.data?.hub)return;if(e.data.type==="theme")document.body.classList.toggle("hub-dark",e.data.value==="dark");if(e.data.type==="sync"||e.data.type==="show")sync();if(e.data.type==="focus-session"&&typeof e.data.value==="string"){plannerFocus=e.data.value;flushPlannerMessages()}if(e.data.type==="toggle-session"&&typeof e.data.value?.id==="string"&&typeof e.data.value.checked==="boolean"){plannerToggles.set(e.data.value.id,e.data.value.checked);flushPlannerMessages()}});
 window.addEventListener("focus",sync);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 const initial=config();if(initial?.repo)loadCache(initial.repo);document.body.classList.toggle("hub-dark",localStorage.getItem("hub-theme")==="dark");render();if(parent!==window)parent.postMessage({hub:true,module:"learning",type:"ready",value:true},location.origin);sync();
