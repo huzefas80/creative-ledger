@@ -642,3 +642,36 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
  body.hub-dark .billing-grid .billing-has-work{color:#ff85ad!important}
  body.hub-dark .todo-week-day.selected{border-color:#858585!important}
 }
+
+/* A single color hierarchy in light and dark: brand actions, neutral reading
+   surfaces, amber outstanding work, and green completion. */
+@media screen {
+ body:not(.hub-dark){--bg:#ffffff;--panel:#f7f7f7;--panel2:#ededed;--line:#dedede;--ink:#242424;--muted:#626262;--accent:#D91C59;--accent-text:#242424;--control-line:#858585;background:var(--bg)!important;color:var(--ink)!important}
+ body:not(.hub-dark) :is(.panel-heading .ico,.tile-icon,.stat-icon,.card>.ico){color:var(--muted)!important}
+ body:not(.hub-dark) :is(a,#settle-hours,#empty-action){color:#b51548!important}
+ body:not(.hub-dark) :is(p,.muted,.hint,.note,.weekly-note,.owner,.field-label,.art-label,.person-col,.weekhead>span,.tools summary span,.tds-strip span,.calc-symbol){color:var(--muted)!important}
+ body:not(.hub-dark) :where(input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#fff!important;color:var(--ink)!important;border-color:var(--control-line)!important}
+ body:not(.hub-dark) :is(input,textarea)::placeholder{color:var(--muted)!important;opacity:1}
+ body:not(.hub-dark) :is(.cards,.stats){background:#f7f7f7}
+ body:not(.hub-dark) th{background:#f7f7f7!important;color:var(--muted)!important}
+ body:not(.hub-dark) tfoot td{background:#f7f7f7!important;color:var(--ink)!important}
+ body:not(.hub-dark) :is(.table,.tablewrap,.weekhead){border-color:var(--line)!important}
+ body:not(.hub-dark) .badge,body:not(.hub-dark) .select-pending,body.hub-tea:not(.hub-dark) td .payment-select.unpaid,body.hub-tea:not(.hub-dark) #notice{background:#fff1d8!important;color:#87500e!important;border-color:#cfaa73!important}
+ body:not(.hub-dark) .badge.paid,body:not(.hub-dark) .select-paid,body.hub-tea:not(.hub-dark) td .payment-select.paid{background:#e7f3ea!important;color:#1d7044!important;border-color:#a4c8b0!important}
+ body:not(.hub-dark) .tag{background:var(--panel2)!important;color:var(--ink)!important}
+ body:not(.hub-dark) .warn{color:#87500e!important}
+ body:not(.hub-dark) .tds-strip .net-total b{color:var(--ink)!important}
+ body.hub-tea:not(.hub-dark) h1 em{color:var(--ink)!important}
+ body.hub-tea:not(.hub-dark) #save{background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+ body.hub-tea:not(.hub-dark) :is(.brandmark,.logo-mark,.week-num){background:var(--panel2)!important;color:var(--muted)!important}
+ body.hub-tea:not(.hub-dark) .status{background:var(--panel2)!important;color:var(--muted)!important}
+ body.hub-tea:not(.hub-dark) tr.today,body.hub-tea:not(.hub-dark) tr.today td{background:#f1f1f1!important}
+ body.hub-tea:not(.hub-dark) tr.today td:first-child{border-left-color:var(--ink)!important}
+ body.hub-tea:not(.hub-dark) td .payment-select:disabled{background:var(--panel2)!important;color:var(--muted)!important;border-color:var(--line)!important}
+ body:not(.hub-dark) .date-strip .selected,body:not(.hub-dark) .todo-week-day.selected{background:var(--panel2)!important;color:var(--ink)!important;border-color:#858585!important}
+ body:not(.hub-dark) :is(.date-strip .selected,.todo-week-day.selected) :is(b,small,strong,span){color:var(--ink)!important}
+ body:not(.hub-dark) :is(input[type=checkbox],input[type=radio]){accent-color:#247a54!important}
+ body:not(.hub-dark) .task-capture summary{color:#b51548!important}
+ body:not(.hub-dark) .manager-tabs [aria-selected=true]:after{background:var(--ink)}
+ body:not(.hub-dark) .unpaid-card{border-color:var(--line)!important}
+}

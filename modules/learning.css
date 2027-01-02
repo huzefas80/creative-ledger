@@ -73,3 +73,13 @@ body.hub-dark .bar>span{background:#D91C59}
 body.hub-dark .bar.ok>span{background:#2c8c5e}
 body.hub-dark .range button[aria-pressed=true]{background:#292929;color:var(--ink)}
 body.hub-dark .date-group.today{border-left-color:#eeeeee}
+
+body:not(.hub-dark){--bg:#ffffff;--panel:#f7f7f7;--line:#dedede;--ink:#242424;--muted:#626262;--soft:#ededed;--accent:#b51548;--success:#247a54;--control-line:#858585}
+body:not(.hub-dark) :is(input:not([type=checkbox]),select){background:#fff;color:var(--ink);border-color:var(--control-line)}
+body:not(.hub-dark) .date-group.today,body:not(.hub-dark) .date-group .session-row.selected-session{background:#ededed;border-left-color:#626262}
+body:not(.hub-dark) .date-group .session-row.selected-session{box-shadow:inset 3px 0 #626262}
+body:not(.hub-dark) .range button[aria-pressed=true]{background:#fff;color:var(--ink)}
+body:not(.hub-dark) input[type=checkbox]{accent-color:#247a54}
+body:not(.hub-dark) .bar>span{background:#D91C59}
+body:not(.hub-dark) .bar.ok>span{background:#247a54}
+body:not(.hub-dark) .deadline strong.overdue,body:not(.hub-dark) #notice.error,body:not(.hub-dark) .slot-error{color:#87500e}

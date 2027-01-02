@@ -249,3 +249,20 @@ body.dark #bell-count{background:#D91C59;color:#ffffff}
 body.dark a:not(.brand){color:#ff85ad}
 body.dark .sidebar nav button:not(.active):hover{background:var(--soft);color:var(--ink)}
 body.dark .sidebar nav #planner-links>button.active{color:var(--ink)}
+
+/* Light counterpart: neutral workspace surfaces, same brand and status hierarchy. */
+body:not(.dark){--bg:#ffffff;--panel:#f7f7f7;--soft:#ededed;--line:#dedede;--ink:#242424;--muted:#626262;--accent-text:#242424;--control-line:#858585}
+body:not(.dark) .topbar{background:var(--bg)}
+body:not(.dark) .sidebar{background:var(--panel)}
+body:not(.dark) :is(.brand span,.private-icon,.tile-icon,.space-icon,.date-card .icon,.eyebrow,.focus-footer,.sync-note>.icon){color:var(--muted)}
+body:not(.dark) .brand span{border-color:var(--line)}
+body:not(.dark) .sidebar nav button.active,body:not(.dark) .planner-nav.active>summary,body:not(.dark) .sidebar nav #planner-links>button.active{background:var(--soft);color:var(--ink)}
+body:not(.dark) .sidebar nav button:not(.active):hover{background:var(--soft);color:var(--ink)}
+body:not(.dark) a:not(.brand){color:#b51548}
+body:not(.dark) .avatar{background:var(--soft);color:var(--ink)}
+body:not(.dark) .app:has(iframe[title="Learning"]:not([hidden])),body:not(.dark) #modules:has(>iframe[title="Learning"]:not([hidden])),body:not(.dark) #modules>iframe[title="Learning"]{background:var(--bg)}
+body:not(.dark) :is(input,select,textarea){background:#fff;color:var(--ink);border-color:var(--control-line)}
+body:not(.dark) :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+body:not(.dark) .summary-grid{background:#f7f7f7}
+body:not(.dark) #overview .summary-grid{background:#f7f7f7}
+body:not(.dark) #bell-count{background:#D91C59;color:#fff}
