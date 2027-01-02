@@ -720,3 +720,8 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
  }
  body.hub-tea:is(.hub-dark,:not(.hub-dark)) .status:before{flex:0 0 7px;width:7px;height:7px;margin:0!important;background:#D91C59!important}
 }
+
+/* In the Hub, the active module's sync status lives in the shared footer.
+   Leave the status elements in the DOM for events, settings access and sync. */
+body.hub-embedded.hub-work header #status,
+body.hub-embedded.hub-tea header #status{display:none!important}
