@@ -207,3 +207,9 @@ dialog { border-radius: 18px; }
 
 /* A hidden status row must not auto-place the active iframe in the short auto row. */
 .app:has(#modules:not([hidden])) > #modules{grid-row:3;min-height:0;align-self:stretch}
+
+/* Learning uses the full workspace background, not an inset rounded iframe. */
+.app:has(iframe[title="Learning"]:not([hidden])){background:#f5f4f9}
+#modules:has(>iframe[title="Learning"]:not([hidden])){padding:0!important;background:#f5f4f9}
+#modules>iframe[title="Learning"]{border-radius:0!important;background:#f5f4f9}
+body.dark .app:has(iframe[title="Learning"]:not([hidden])),body.dark #modules:has(>iframe[title="Learning"]:not([hidden])),body.dark #modules>iframe[title="Learning"]{background:#100c24}
