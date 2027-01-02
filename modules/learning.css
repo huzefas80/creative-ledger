@@ -30,3 +30,23 @@ main{max-width:1200px;margin:0 auto;padding:24px 30px 46px}h1,h2,h3,p{margin:0}h
 .official-progress .detail-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;line-height:0;transform-origin:center}
 .official-progress .detail-arrow svg{display:block;flex:none}
 .official-progress[open] .detail-arrow{transform:rotate(180deg)}
+
+/* Actual study logs: keep scheduled rows compact and show the actual date only when logged. */
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:12px}.hero-actions>a{font-size:13px}.hero-actions>button{font-size:13px;padding:7px 12px;min-height:34px;font-weight:500}
+.date-group .session-row{display:flex;align-items:center;gap:5px;border-left:1px solid var(--line);min-width:0;padding:8px 8px 8px 12px}
+.date-group .session-row .session{flex:1;min-width:0;border:0;padding:0;align-items:start}.date-group .session-row .session input{margin-top:3px}
+.date-group.single .session-row{grid-column:2/-1}.date-group.single .session-row .session{grid-column:auto}
+.session-log{flex:none;font-size:11px;line-height:1.25;padding:5px 7px;min-width:36px;border-color:transparent;color:var(--muted);background:transparent;border-radius:6px}
+.session-log:hover{background:var(--soft);color:var(--ink)}.actual-time{display:block;font-size:11px;color:var(--success);line-height:1.4;margin-top:3px}
+.study-log-panel{padding:12px 18px}.study-log-panel>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:42px}
+.study-log-panel>summary::-webkit-details-marker{display:none}.study-log-panel>summary>span:first-child{display:grid;gap:3px}.study-log-panel>summary b{font-size:14px;font-weight:600;line-height:1.25}.study-log-panel>summary small{font-size:12px;line-height:1.35}
+.study-log-panel .detail-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;line-height:0;transform-origin:center}.study-log-panel .detail-arrow svg{display:block}.study-log-panel[open] .detail-arrow{transform:rotate(180deg)}
+.manual-log-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 2px}
+.manual-log-row b{display:block;font-size:13px;font-weight:500;overflow-wrap:anywhere}.manual-log-row small{display:block;font-size:11px;overflow-wrap:anywhere}.manual-log-row strong{font-size:13px;white-space:nowrap;font-weight:500}.manual-log-row button{font-size:12px;padding:6px 10px}
+#study-log-dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:15px;width:min(490px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:22px;overflow:auto}
+#study-log-dialog::backdrop{background:#160e4480;backdrop-filter:blur(3px)}
+.log-dialog-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.log-dialog-title h2{font-size:22px}.icon-close{border:0;background:var(--soft);border-radius:50%;width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:23px;line-height:1;color:var(--muted)}
+.log-field{display:grid;gap:5px;margin-top:14px;color:var(--muted);font-size:12px;min-width:0}.log-field input,.log-field select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:9px;color:var(--ink);padding:10px;font:inherit;font-size:14px}
+.log-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.log-dialog-actions{display:flex;gap:8px;align-items:center;margin-top:20px;flex-wrap:wrap}.log-dialog-actions span{flex:1}.log-dialog-actions button{font-size:13px;min-height:38px}.log-dialog-actions .danger{border:0;color:var(--accent);background:transparent;padding-inline:2px}.log-dialog-actions [hidden]{display:none!important}
+#log-error{color:var(--accent);font-size:12px;margin-top:8px}
+@media(max-width:580px){.hero-actions{gap:8px}.date-group .session-row,.date-group.single .session-row{grid-column:auto;border:0;padding:8px}.date-group .session-row .session{padding:0}.study-log-panel{padding:12px 14px}#study-log-dialog{padding:17px}.manual-log-row{gap:8px}}
