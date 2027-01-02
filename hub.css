@@ -193,3 +193,6 @@ dialog { border-radius: 18px; }
 #overview .sync-note{background:var(--panel);border-radius:12px;padding:16px}
 #overview :focus-visible,.sidebar :focus-visible,.topbar :focus-visible{outline:2px solid var(--accent-text,var(--pink));outline-offset:2px}
 @media(max-width:720px){#overview .intro{align-items:flex-start;flex-wrap:wrap}#overview .sync-note{flex-wrap:wrap}}
+
+/* Five destinations: keep the learning tab on the same mobile dock. */
+@media(max-width:720px){#sidebar-navigation{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}#sidebar-navigation>button{min-width:0;white-space:nowrap;padding-inline:2px}#sidebar-navigation>button[data-tab="learning"] span{font-size:inherit}}
