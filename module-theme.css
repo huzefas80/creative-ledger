@@ -696,3 +696,27 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
  body.hub-reset.hub-dark :is(.todo-week-day.is-today,.date-strip button.is-today) :is(.todo-week-label,small){color:#ff85ad!important}
  @media(max-width:480px){body.hub-reset :is(.todo-week-day.is-today,.date-strip button.is-today) :is(strong,b){min-width:29px;height:29px;padding:0 4px}}
 }
+
+/* Tea tracker: purposeful Graphicstaan accent and navigable logging date. */
+@media screen {
+ body.hub-tea:is(.hub-dark,:not(.hub-dark)) .brandmark{background:#D91C59!important;color:#fff!important}
+ body.hub-tea:not(.hub-dark) #unpaid-total[data-has-balance=true]{color:#87500e!important}
+ body.hub-tea.hub-dark #unpaid-total[data-has-balance=true]{color:#f4af77!important}
+ body.hub-tea:not(.hub-dark) :is(tr.today,tr.tea-jump-target),body.hub-tea:not(.hub-dark) :is(tr.today,tr.tea-jump-target) td{background:#fbe8ee!important}
+ body.hub-tea.hub-dark :is(tr.today,tr.tea-jump-target),body.hub-tea.hub-dark :is(tr.today,tr.tea-jump-target) td{background:#38232d!important}
+ body.hub-tea:is(.hub-dark,:not(.hub-dark)) :is(tr.today,tr.tea-jump-target) td:first-child{border-left:3px solid #D91C59!important}
+ body.hub-tea .tea-date-badge{display:block;width:max-content;max-width:100%;margin-top:4px;border-radius:4px;padding:2px 6px;background:#D91C59;color:#fff;font-size:10px;font-weight:600;line-height:1.4;white-space:normal}
+ body.hub-tea .tea-jump-status{font-size:12px;color:var(--muted);padding:0 0 10px}
+ body.hub-tea .tea-jump-status:empty{display:none}
+ @media(max-width:760px){body.hub-tea :is(tr.today,tr.tea-jump-target){border-left:3px solid #D91C59!important}body.hub-tea:is(.hub-dark,:not(.hub-dark)) :is(tr.today,tr.tea-jump-target) td:first-child{border-left:0!important}}
+}
+
+/* Keep sync badge breathing room on both sides and a centered status dot. */
+@media screen {
+ body.hub-tea:is(.hub-dark,:not(.hub-dark)) .status{
+   display:inline-flex!important;align-items:center;gap:7px;padding:9px 14px!important;
+   max-width:100%;box-sizing:border-box;white-space:normal;line-height:1.3;
+   border-radius:999px!important;overflow-wrap:anywhere
+ }
+ body.hub-tea:is(.hub-dark,:not(.hub-dark)) .status:before{flex:0 0 7px;width:7px;height:7px;margin:0!important;background:#D91C59!important}
+}

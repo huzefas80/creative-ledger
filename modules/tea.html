@@ -9,7 +9,7 @@
 .tea-month-payment{display:inline-flex;flex-direction:column;align-items:center}.tea-month-payment small{font-size:.75rem;color:var(--muted)}.tea-month-payment small:empty{display:none}#settle-tea-month:disabled{opacity:.55;cursor:default}#settle-tea-month{background:none!important;border:0!important;box-shadow:none!important;color:inherit}#settle-tea-month:not(:disabled):hover{text-decoration:underline}#settle-tea-month:focus-visible{outline:2px solid currentColor}
 
 #tea-undo[hidden],#tea-undo-toast[hidden]{display:none!important}#tea-undo{background:none!important;border:0!important;padding:8px}#tea-undo-toast{position:fixed;z-index:20;bottom:16px;right:16px;max-width:calc(100% - 32px);display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line,#ddd6eb);border-radius:10px;background:var(--panel,#fff);color:var(--ink,inherit);box-shadow:0 6px 20px #160e4420}#tea-undo-toast button{background:none!important;border:0!important}
-</style><link rel="stylesheet" href="../module-theme.css?v=20270103-today-highlight">
+</style><link rel="stylesheet" href="../module-theme.css?v=20270103-tea-today">
 <style>body>main>header{padding-inline:0!important;margin-inline:0!important;text-align:left}body>main>.hero{text-align:left}</style><main>
 <header>
 <div class="brand">
@@ -108,7 +108,7 @@
 <div class="stat"><small>CUPS ORDERED</small><strong id="count">0</strong></div>
 <div class="stat unpaid-card"><small>TOTAL UNPAID</small><strong id="unpaid-total">₹0</strong><p class="balance-note" id="unpaid-breakdown"></p></div>
 </div>
-<div id="tea-undo-toast" hidden><span role="status">Change saved.</span><button type="button" id="tea-toast-undo">Undo</button><button type="button" id="tea-toast-dismiss" aria-label="Dismiss undo notification">×</button></div><div id="content">
+<div id="tea-undo-toast" hidden><span role="status">Change saved.</span><button type="button" id="tea-toast-undo">Undo</button><button type="button" id="tea-toast-dismiss" aria-label="Dismiss undo notification">×</button></div><div id="tea-jump-status" class="tea-jump-status" role="status" aria-live="polite"></div><div id="content">
 </div>
 
 <p class="note">Price per cup: Tea ₹12 · Coffee ₹13 · Boost ₹13 · Lemon Tea ₹12 · None ₹0<br>Entries save to tea-tracker-data.json in your private GitHub repository. Internet and a connection are required. Only the remembered connection is stored in this browser for up to 30 days; entries stay in GitHub. Clearing site data removes the saved connection, not your records. Weekly payment applies to all drink entries in that week. Changing a drink or quantity resets that day to Unpaid. Download backups for an additional copy. Google Sheets is not synced.</p>
@@ -154,11 +154,15 @@ function validate(x){
  return {...x,version:1,entries:{...x.entries},quantities:{...quantities},payments:{...payments}};
 }
 function money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n);}
-function localDate(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function teaJumpTarget(date=localDate()){const d=new Date(date+'T12:00:00');const sunday=d.getDay()===0;if(sunday)d.setDate(d.getDate()+1);return {date:localDate(d),sunday};}
+let teaJumpDate=null,teaJumpWasSunday=false;
+function goToTeaToday(){const target=teaJumpTarget();teaJumpDate=target.date;teaJumpWasSunday=target.sunday;$('month').value=target.date.slice(0,7);draw();$('tea-jump-status').textContent=target.sunday?'No tea logging on Sundays. Showing the next logging day, '+new Date(target.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})+'.':'Showing today’s tea entry.';requestAnimationFrame(()=>document.getElementById('day-'+target.date)?.scrollIntoView({behavior:'auto',block:'center'}));}
+
 function unpaidBalances(data,month){let rollover=0,current=0,total=0;for(const [date,drink] of Object.entries(data.entries)){if(new Date(date+'T12:00:00').getDay()===0||payment(data,date)==='Paid')continue;const amount=(rates[drink]||0)*quantity(data,date);total+=amount;const entryMonth=date.slice(0,7);if(entryMonth<month)rollover+=amount;else if(entryMonth===month)current+=amount;}return {rollover,current,total};}
-function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();let total=0,count=0;const fragments=[];for(let start=1;start<=days;start+=7){let sum=0;const end=Math.min(start+6,days),rows=[];for(let day=start;day<=end;day++){if(new Date(y,m-1,day).getDay()===0)continue;const key=month+'-'+String(day).padStart(2,'0'),drink=state.entries[key]||'None',qty=quantity(state,key),amount=rates[drink]*qty;sum+=amount;total+=amount;count+=qty;const dt=new Date(y,m-1,day);rows.push(`<tr role="row" class="${key===localDate()?'today':''}" id="day-${key}">
+function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();let total=0,count=0;const fragments=[];for(let start=1;start<=days;start+=7){let sum=0;const end=Math.min(start+6,days),rows=[];for(let day=start;day<=end;day++){if(new Date(y,m-1,day).getDay()===0)continue;const key=month+'-'+String(day).padStart(2,'0'),drink=state.entries[key]||'None',qty=quantity(state,key),amount=rates[drink]*qty;sum+=amount;total+=amount;count+=qty;const dt=new Date(y,m-1,day);rows.push(`<tr role="row" class="${key===localDate()?'today':''}${key===teaJumpDate?' tea-jump-target':''}" id="day-${key}">
 <td role="cell" data-column="Date">${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}<br>
-<small style="color:#87927e">${dt.toLocaleDateString('en-GB',{weekday:'long'})}</small>
+<small style="color:#87927e">${dt.toLocaleDateString('en-GB',{weekday:'long'})}</small>${key===localDate()?'<span class="tea-date-badge">Today</span>':key===teaJumpDate&&teaJumpWasSunday?'<span class="tea-date-badge">Next logging day</span>':''}
 </td>
 <td class="person-col" role="cell" data-column="Name">Huzefa Singapore</td>
 <td role="cell" data-column="Beverage">
@@ -195,7 +199,7 @@ function render(){const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))r
 </tfoot>
 </table>
 </div>
-</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;const balances=unpaidBalances(state,month);$('unpaid-total').textContent=money(balances.total);$('unpaid-breakdown').textContent=money(balances.rollover)+' earlier · '+money(balances.current)+' this month'+(balances.total>balances.rollover+balances.current?' · '+money(balances.total-balances.rollover-balances.current)+' later':'');}
+</section>`);} $('content').innerHTML=fragments.join('');$('total').textContent=money(total);$('count').textContent=count;const balances=unpaidBalances(state,month);$('unpaid-total').textContent=money(balances.total);$('unpaid-total').dataset.hasBalance=String(balances.total>0);$('unpaid-breakdown').textContent=money(balances.rollover)+' earlier · '+money(balances.current)+' this month'+(balances.total>balances.rollover+balances.current?' · '+money(balances.total-balances.rollover-balances.current)+' later':'');}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 
@@ -292,7 +296,7 @@ $('content').addEventListener('change',e=>{
  sync(next,quantities,payments);
 });
 $('save').onclick=async()=>{if(!connected){await restoreConnection();return}if(!connected){$('connection').open=true;return;}if(busy)return;busy=true;controls();try{const remote=await readRemote();state=remote.state;baseline={...state.entries};baselineQuantities={...state.quantities};baselinePayments={...state.payments};sha=remote.sha;notify('Reloaded from GitHub');$('notice').style.display='none';}catch(e){fail(e);}finally{busy=false;draw();}};
-$('month').onchange=draw;$('today').onclick=()=>{$('month').value=localDate().slice(0,7);draw();document.getElementById('day-'+localDate())?.scrollIntoView({behavior:'smooth',block:'center'});};
+$('month').onchange=()=>{teaJumpDate=null;teaJumpWasSunday=false;$('tea-jump-status').textContent='';draw();};$('today').onclick=goToTeaToday;
 $('backup').onclick=()=>{if(!connected||busy){fail(Error('Connect first to download a GitHub backup.'));return;}download('daily-pour-backup-'+localDate()+'.json',JSON.stringify(state,null,2),'application/json');};
 $('restore').onclick=()=>{if(!connected){$('connection').open=true;return;}$('file').click();};
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const imported=validate(JSON.parse(await f.text()));if(confirm('Import this backup into your private repository? Matching dates will use backup values.'))await sync({...state.entries,...imported.entries},{...state.quantities,...Object.fromEntries(Object.keys(imported.entries).map(date=>[date,quantity(imported,date)]))},{...state.payments,...imported.payments});}catch(err){fail(err);}finally{e.target.value='';}};
