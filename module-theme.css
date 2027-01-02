@@ -675,3 +675,24 @@ body:is(.hub-work,.hub-reset,.hub-tea) select:not([multiple]):not([size]) {
  body:not(.hub-dark) .manager-tabs [aria-selected=true]:after{background:var(--ink)}
  body:not(.hub-dark) .unpaid-card{border-color:var(--line)!important}
 }
+
+/* Distinguish the actual current date from the selected date. */
+@media screen {
+ body.hub-reset :is(.todo-week-day,.date-strip button){border:1px solid transparent!important;box-shadow:none!important}
+ body.hub-reset :is(.todo-week-day.selected,.date-strip button.selected){border:1px solid var(--control-line)!important;background:var(--panel2)!important;box-shadow:none!important}
+ body.hub-reset :is(.todo-week-day.is-today,.date-strip button.is-today){border-color:#D91C59!important}
+ body.hub-reset :is(.todo-week-day.is-today,.date-strip button.is-today) :is(strong,b){
+   display:grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border-radius:50%;
+   background:#D91C59!important;color:#fff!important;
+   line-height:1!important;font-weight:600!important
+ }
+ body.hub-reset .todo-week-day.is-today.selected,body.hub-reset .date-strip button.is-today.selected{background:#fbe8ee!important;border:1px solid #D91C59!important}
+ body.hub-reset.hub-dark .todo-week-day.is-today.selected,body.hub-reset.hub-dark .date-strip button.is-today.selected{background:#38232d!important;border:1px solid #ff85ad!important}
+ body.hub-reset .todo-week-day .todo-day-status .todo-pending-dot{background:#b36a1b!important}
+ body.hub-reset.hub-dark .todo-week-day .todo-day-status .todo-pending-dot{background:#e9a15c!important}
+ body.hub-reset .todo-week-day .todo-day-status .icon{color:#247a54!important}
+ body.hub-reset.hub-dark .todo-week-day .todo-day-status .icon{color:#90deb5!important}
+ body.hub-reset :is(.todo-week-day.is-today,.date-strip button.is-today) :is(.todo-week-label,small){font-weight:600!important;color:#b51548!important}
+ body.hub-reset.hub-dark :is(.todo-week-day.is-today,.date-strip button.is-today) :is(.todo-week-label,small){color:#ff85ad!important}
+ @media(max-width:480px){body.hub-reset :is(.todo-week-day.is-today,.date-strip button.is-today) :is(strong,b){min-width:29px;height:29px;padding:0 4px}}
+}
