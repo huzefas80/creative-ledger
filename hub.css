@@ -266,3 +266,9 @@ body:not(.dark) :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
 body:not(.dark) .summary-grid{background:#f7f7f7}
 body:not(.dark) #overview .summary-grid{background:#f7f7f7}
 body:not(.dark) #bell-count{background:#D91C59;color:#fff}
+
+/* Minimized navigation uses the exact marks from the full primary/inverse logos. */
+@media(min-width:721px){
+ body.sidebar-compact:not(.dark) .sidebar-mark-dark,body.sidebar-compact.dark .sidebar-mark-light{display:none!important}
+ body.sidebar-compact:not(.dark) .sidebar-mark-light,body.sidebar-compact.dark .sidebar-mark-dark{display:block;width:28px;height:28px}
+}
