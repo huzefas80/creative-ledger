@@ -196,3 +196,9 @@ dialog { border-radius: 18px; }
 
 /* Five destinations: keep the learning tab on the same mobile dock. */
 @media(max-width:720px){#sidebar-navigation{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}#sidebar-navigation>button{min-width:0;white-space:nowrap;padding-inline:2px}#sidebar-navigation>button[data-tab="learning"] span{font-size:inherit}}
+
+/* Flat planner destinations: one consistent alignment on the sidebar. */
+.sidebar nav #planner-links{gap:1px;padding:5px 0 7px 12px;margin:0 8px 0 25px;max-height:none;overflow:visible}
+.sidebar nav #planner-links>button{min-height:34px;padding:6px 9px;border-radius:7px;line-height:1.35}
+.sidebar nav #planner-links>button.active{color:var(--accent-text);background:var(--soft);font-weight:500}
+@media(max-width:720px){.sidebar nav #planner-links{padding:10px;margin:0;max-height:60dvh;overflow:auto}}
