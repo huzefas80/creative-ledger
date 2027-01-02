@@ -51,3 +51,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 30px 46px}h1,h2,h3,p{margin:0}h
 
 /* A planner-opened session is indicated visually, without forcing focus or scrolling. */
 .date-group .session-row.selected-session{background:var(--soft);box-shadow:inset 3px 0 var(--accent);border-radius:5px}
+
+/* Same outline edit icon as the rest of Hub. */
+button.table-action-icon{display:inline-grid;place-items:center;flex:0 0 34px;width:34px;height:34px;min-width:34px;padding:0;border:1px solid transparent;background:transparent;color:var(--muted);line-height:0;border-radius:7px}
+button.table-action-icon:hover{background:var(--soft);border-color:var(--line);color:var(--ink)}.table-action-svg{display:block;flex:none;width:18px;height:18px}
