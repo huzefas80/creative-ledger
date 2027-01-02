@@ -195,7 +195,7 @@ function hourlyCalendar(rows,selection,allRows,current,rate){
     for(let d=new Date(first);d<=last;d.setDate(d.getDate()+1)){
       const date=localDate(d),actual=byDate.get(date)||[];
       if(actual.length){items.push(...actual);actual.forEach(r=>shown.add(r.id))}
-      else if(!occupied.has(date))items.push({id:'placeholder-'+date,date,hours:0,rate,price:0,placeholder:true});
+      else if(d.getDay()!==0&&d.getDay()!==6&&!occupied.has(date))items.push({id:'placeholder-'+date,date,hours:0,rate,price:0,placeholder:true});
     }
     return {month,rows:items}
   });
@@ -205,7 +205,7 @@ function hourlyCalendar(rows,selection,allRows,current,rate){
 }
 function renderHours(rows,pageRows){
   const days=new Set(rows.filter(row=>row.hours>0).map(row=>row.date)).size;
-  $('hourly-totals').textContent=days+' days worked · Click any day’s hours to log time';
+  $('hourly-totals').textContent=days+' days worked · Click a weekday’s hours to log time';
   const disabled=ledgerState!=='ready'?' disabled':'';
   $('hours-body').innerHTML=pageRows.map(row=>{
     const date=esc(row.date),day=/^\d{4}-\d{2}-\d{2}$/.test(row.date||'')?new Date(row.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short'}):'';
