@@ -355,3 +355,12 @@ body.dark .sidebar #sidebar-navigation>button.active,body:not(.dark) .sidebar #s
 }
 .sidebar #sidebar-navigation>button.active i{background:#fff;color:#160e44}
 body.dark .sidebar #sidebar-navigation>button:focus-visible,body:not(.dark) .sidebar #sidebar-navigation>button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+/* Secondary tools live outside Settings in the contextual Planner pane. */
+#planner-tools{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+#planner-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px 9px;color:var(--muted);cursor:pointer;font-size:12px;list-style:none}
+#planner-tools>summary::-webkit-details-marker{display:none}
+#planner-tools>summary .icon{width:14px;height:14px}
+#planner-tools[open]>summary .icon{transform:rotate(90deg)}
+#planner-tools>div{display:grid;gap:2px}
+#planner-tools button{padding-left:11px}

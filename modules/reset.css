@@ -32,3 +32,12 @@ body.hub-reset #view .habit-inline-edit{display:flex;align-items:center;gap:10px
 body.hub-reset #view .habit-inline-edit input{flex:1;min-width:0;width:100%;margin:0;min-height:40px}
 body.hub-reset #view .habit-inline-edit button{min-height:40px;padding:8px 12px!important}
 @media(max-width:480px){body.hub-reset #view .habit-inline-edit{flex-wrap:wrap}body.hub-reset #view .habit-inline-edit input{flex-basis:100%}body.hub-reset #view .habit-inline-edit .habit-edit-actions{margin-left:auto}}
+
+/* Standalone and narrow Planner views keep an independent tools menu. In
+   the desktop Hub, the contextual rail supplies these destinations. */
+body .planner-view-tabs>.planner-tools-menu{position:relative;width:max-content;max-width:100%;margin:8px 0 0}
+body .planner-view-tabs>.planner-tools-menu>summary{display:flex;align-items:center;gap:6px;min-height:34px;padding:6px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:12px}
+body .planner-view-tabs>.planner-tools-menu>summary[aria-current=page]{background:var(--panel2);color:var(--ink)}
+body .planner-view-tabs>.planner-tools-menu .planner-more-menu{position:absolute;left:0;right:auto;min-width:180px;z-index:30}
+body.planner-in-hub .planner-view-tabs>.planner-tools-menu{display:none}
+@media(max-width:720px){body.planner-in-hub .planner-view-tabs>.planner-tools-menu{display:block}body .planner-view-tabs>.planner-tools-menu .planner-more-menu{position:fixed;inset:auto 12px 12px;max-height:65dvh}}
